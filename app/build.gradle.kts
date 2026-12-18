@@ -50,6 +50,9 @@ android {
         }
     }
 
+    // Gecko-Bibliotheken komprimiert in die APK (sonst ~200 MB Download); Android entpackt sie beim Installieren
+    packaging { jniLibs { useLegacyPackaging = true } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
