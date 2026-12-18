@@ -1,0 +1,24 @@
+name: Build
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JDK 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Gradle cachen
+        uses: gradle/actions/setup-gradle@v4
+      # Kein Artefakt-Upload: Gecko-APKs sind riesig, der Speicher dafür ist knapp
+      - name: Tests und Debug-APK bauen
+        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: APK-Größen
+        run: ls -la app/build/outputs/apk/debug/

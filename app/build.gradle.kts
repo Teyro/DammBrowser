@@ -1,0 +1,68 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "de.oejendorferdamm.dammbrowser"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "de.oejendorferdamm.dammbrowser"
+        minSdk = 26
+        targetSdk = 34
+        // Version = Datum: Jahr.Monat.Tag (zweites Release am selben Tag: .1 dahinter)
+        versionName = "26.12.18"
+        versionCode = versionName!!.split(".").map { it.toInt() }.let { p -> p[0] * 1_000_000 + p[1] * 10_000 + p[2] * 100 + p.getOrElse(3) { 0 } }
+    }
+
+    // Gecko ist je Prozessor-Art ~150 MB groß → eine APK je Art statt einer riesigen (Boards: ARM 32 und 64 Bit)
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
+    // Wird nur in CI über Umgebungsvariablen gesetzt (siehe .github/workflows/release.yml) – derselbe Schlüssel wie DammBoard/DammTable
+    val releaseKeystorePfad = System.getenv("RELEASE_KEYSTORE_PATH")
+    signingConfigs {
+        if (releaseKeystorePfad != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePfad)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseKeystorePfad != null) signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures { compose = true }
+}
+
+dependencies {
+    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")   // WebDAV (MKCOL/PUT) für den Nextcloud-Abgleich
+    implementation("com.google.zxing:core:3.5.3")          // QR-Code „Aufs Handy“
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}

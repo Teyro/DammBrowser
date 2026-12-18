@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Globus mit rotem Rand (DammZeit-Rot) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFE01E3C" android:pathData="M54,26a28,28 0,1 0,0.01 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,31a23,23 0,1 0,0.01 0z" />
+    <path android:strokeColor="#FF1F2124" android:strokeWidth="3" android:fillColor="#00000000"
+        android:pathData="M31,54h46M54,31c-8,7 -8,39 0,46M54,31c8,7 8,39 0,46M35,42h38M35,66h38" />
+</vector>
