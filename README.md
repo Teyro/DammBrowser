@@ -18,6 +18,6 @@ Schlanker Schul-Browser für die Clevertouch-Boards der Schule Öjendorfer Damm 
 ## Bauen
 
 Braucht JDK 21. `./gradlew assembleDebug` – eine APK je Prozessor-Art (Gecko ist groß).
-Release: Push auf `main` baut und veröffentlicht `DammBrowser-<abi>.apk`. Version = Datum (`26.12.18`).
+Release: Push auf `main` baut und veröffentlicht `DammBrowser-<abi>.apk`. Version = Datum (`26.12.28`).
 
 Lizenz: GPL v3. GeckoView: MPL 2.0.

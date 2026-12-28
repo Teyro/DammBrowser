@@ -184,7 +184,7 @@ private fun Startseite(z: Zustand, st: Steuerung) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (z.abgleichText.isNotEmpty()) Hinweis(z.abgleichText)
-            if (st.ruhe() > 0) Hinweis("🧹 Setzt sich nach ${st.ruhe()} min Ruhe zurück")
+            if (st.ruhe() > 0) Hinweis("↻ Setzt sich nach ${st.ruhe()} min Ruhe zurück")
             Hinweis("☆ auf einer Seite = Favorit für die Klasse")
         }
     }
@@ -197,7 +197,7 @@ private fun Kachel(f: Favorit, beiKlick: () -> Unit) {
             Text(f.name.take(1).uppercase(), fontSize = 38.sp, color = Color.White, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(8.dp))
-        Text(f.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Farben.Text, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+        Text(f.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Farben.Text, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -312,7 +312,7 @@ private fun BoxScope.Menue(z: Zustand, st: Steuerung) {
     Column(Modifier.align(Alignment.TopEnd).padding(12.dp).width(380.dp).shadow(12.dp, Rund).clip(Rund).background(Farben.Karte).padding(10.dp)) {
         listOf(
             listOf(Triple("▦", "Aufs Handy", { st.dialog(Dialog.QR) }), Triple("⛶", "Bild speichern", { z.menue = false; st.bildSpeichern() }), Triple("★", "Favoriten & Verlauf", { z.menue = false; z.reiter = Reiter.FAVORITEN })),
-            listOf(Triple("⚙", "Einstellungen", { st.dialog(Dialog.EINSTELLUNGEN) }), Triple("⇩", "Downloads", { z.menue = false; z.reiter = Reiter.DOWNLOADS }), Triple("🧹", "Alles abmelden", { st.dialog(Dialog.ABMELDEN) })),
+            listOf(Triple("⚙", "Einstellungen", { st.dialog(Dialog.EINSTELLUNGEN) }), Triple("⇩", "Downloads", { z.menue = false; z.reiter = Reiter.DOWNLOADS }), Triple("↻", "Alles abmelden", { st.dialog(Dialog.ABMELDEN) })),
         ).forEach { reihe ->
             Row {
                 reihe.forEach { (zeichen, name, aktion) ->
