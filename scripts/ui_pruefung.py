@@ -58,6 +58,10 @@ def knoten():
         except ET.ParseError: time.sleep(1)
     return []
 def sieht(text): return any(text.lower() in t.lower() for t, _ in knoten())
+def startseite():
+    k = [t for t, _ in knoten() if t]
+    if any("Setzt sich nach" in t for t in k): return True
+    print("   sichtbar:", k); return False
 def tippe(text, exakt=False):
     for t, b in knoten():
         if (t == text if exakt else text.lower() in t.lower()):
@@ -87,17 +91,17 @@ subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"], check=True)
 
 start = sh("am", "start", "-W", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
 print("Startzeit:", re.findall(r"TotalTime: (\d+)", start), "ms", flush=True)
-time.sleep(6); bild("1-start"); pruefe("Startseite", sieht("Setzt sich nach")); pruefe("Leiste sichtbar", sieht("⌂")); pruefe("Tastatur bleibt zu", "mInputShown=true" not in sh("dumpsys", "input_method"))
+time.sleep(6); bild("1-start"); pruefe("Startseite", startseite()); pruefe("Leiste sichtbar", sieht("⌂")); pruefe("Tastatur bleibt zu", "mInputShown=true" not in sh("dumpsys", "input_method"))
 
 oeffne("/eins"); pruefe("Seite über http lädt", geloggt("da /eins", 60)); time.sleep(2); mitte(); pruefe("Link folgt", geloggt("da /zwei"))
 time.sleep(2); bild("2-seite"); LOG.clear()
 zurueck(); pruefe("Zurück zur vorigen Seite", geloggt("da /eins"))
-zurueck(); pruefe("Zurück zur Startseite", sieht("Setzt sich nach"))
+zurueck(); pruefe("Zurück zur Startseite", startseite())
 time.sleep(2); PULSE.clear(); time.sleep(3); pruefe("Seite läuft auf der Startseite nicht weiter", not PULSE)
-LOG.clear(); oeffne("/zwei"); geloggt("da /zwei"); time.sleep(1); zurueck(); pruefe("Neue Seite kennt die alte nicht mehr", sieht("Setzt sich nach"))
+LOG.clear(); oeffne("/zwei"); geloggt("da /zwei"); time.sleep(1); zurueck(); pruefe("Neue Seite kennt die alte nicht mehr", startseite())
 
 oeffne("/frage"); geloggt("da /frage"); time.sleep(2); mitte(); time.sleep(2); bild("3-frage"); tippe("OK", True); pruefe("Rückfrage (confirm)", geloggt("antwort true", 8))
-oeffne("/liste"); geloggt("da /liste"); time.sleep(2); mitte(); time.sleep(2); bild("4-liste"); tippe("Zwei", True); pruefe("Auswahlliste", geloggt("wahl Zwei", 8))
+oeffne("/liste"); geloggt("da /liste"); time.sleep(2); mitte(); time.sleep(2); bild("4-liste"); tippe("Zwei", True) or [sh("input", "keyevent", k) for k in ("DPAD_DOWN", "ENTER")]; pruefe("Auswahlliste", geloggt("wahl Zwei", 8))
 oeffne("/voll"); geloggt("da /voll"); time.sleep(2); mitte(); pruefe("Vollbild an", geloggt("voll true", 8)); time.sleep(2); bild("5-vollbild")
 pruefe("Leiste im Vollbild weg", not sieht("⌂")); LOG.clear(); zurueck(); pruefe("Vollbild aus", geloggt("voll false", 8)); pruefe("Leiste wieder da", sieht("⌂"))
 
@@ -106,14 +110,14 @@ d = sh("ls", "-l", f"/sdcard/Android/data/{APP}/files/Downloads"); print(d)
 pruefe("Download läuft trotz Startseite fertig", "1000000" in d); tippe("⇩", True); time.sleep(2); bild("7-downloads"); pruefe("Download als fertig gezeigt", sieht("1,0 MB")); zurueck()
 
 oeffne("/keks"); geloggt("da /keks"); time.sleep(3); tippe("⋯", True); time.sleep(1); bild("8-menue"); tippe("Alles abmelden"); time.sleep(1); tippe("Jetzt abmelden"); time.sleep(4)
-pruefe("Nach Abmelden Startseite", sieht("Setzt sich nach")); oeffne("/kekse"); pruefe("Abmelden löscht Logins", geloggt("kekse [] []"))
+pruefe("Nach Abmelden Startseite", startseite()); oeffne("/kekse"); pruefe("Abmelden löscht Logins", geloggt("kekse [] []"))
 tippe("⋯", True); time.sleep(1); tippe("Einstellungen"); time.sleep(1); bild("9-einstellungen"); zurueck()
 
 subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
 pid = sh("pidof", APP).strip(); oeffne("/zwei"); time.sleep(4)
 prozesse = [z.split() for z in (sh("ps", "-A") or sh("ps")).splitlines() if re.search(r"sandboxed_process|" + re.escape(APP) + r":.*(tab|content|isolated)", z, re.I)]
 print([z.split()[-1] for z in sh("ps", "-A").splitlines() if "dammbrowser" in z]); print("Seiten-Prozesse:", [p[-1] for p in prozesse]); [sh("kill", "-9", p[1]) for p in prozesse]; time.sleep(4)
-pruefe("App überlebt Absturz der Seite", bool(prozesse) and pid == sh("pidof", APP).strip()); pruefe("Nach Absturz Startseite", sieht("Setzt sich nach"))
+pruefe("App überlebt Absturz der Seite", bool(prozesse) and pid == sh("pidof", APP).strip()); pruefe("Nach Absturz Startseite", startseite())
 LOG.clear(); oeffne("/zwei"); pruefe("Nach Absturz lädt es wieder", geloggt("da /zwei"))
 sh("am", "start", "-a", "android.intent.action.VIEW", "-d", "http://localhost:8799/", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity"); time.sleep(5); bild("10-nicht-erreichbar")
 print("Speicher:", re.findall(r"TOTAL(?: PSS:)?\s+(\d+)", sh("dumpsys", "meminfo", APP))[:1], "KB")

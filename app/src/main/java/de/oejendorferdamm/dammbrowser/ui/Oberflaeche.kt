@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -89,8 +88,7 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
             else -> st.zurueck()
         }
     }
-    // focusable: fängt den Fokus ab, den Android beim Start und beim Wechsel der Engine vergibt – sonst bekäme ihn das Adressfeld samt Tastatur
-    Column(Modifier.fillMaxSize().background(Farben.Grund).focusable()) {
+    Column(Modifier.fillMaxSize().background(Farben.Grund)) {
         if (!z.vollbild) Leiste(z, st)
         if (!z.vollbild) Box(Modifier.fillMaxWidth().height(3.dp)) {
             if (!z.aufStart && z.fortschritt in 0..99)

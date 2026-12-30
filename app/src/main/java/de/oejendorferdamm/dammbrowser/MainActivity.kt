@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
@@ -62,6 +63,12 @@ class MainActivity : ComponentActivity(), Steuerung {
         s = Speicher(this)
         z.favSchule.addAll(s.favSchule); z.favKlasse.addAll(s.favKlasse); z.verlauf.addAll(s.verlauf)
         z.downloads.addAll(Downloads.vorhandene(this))
+        // Der Rahmen nimmt den Fokus, den Android beim Start vergibt – sonst bekäme ihn das Adressfeld samt Tastatur.
+        // Nicht als focusable in Compose: das verschluckt den ersten Zurück-Druck.
+        findViewById<View>(android.R.id.content).apply {
+            isFocusableInTouchMode = true
+            if (Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
+        }
         setContent { Oberflaeche(z, this) }
         // nur beim echten Start, nicht nach einem Neuaufbau (Sprache, Schriftgröße geändert)
         if (savedInstanceState == null) intent?.dataString?.let { if (it.startsWith("http")) oeffne(it) }
