@@ -8,10 +8,6 @@ import org.json.JSONObject
 class Speicher(c: Context) {
     private val p = c.getSharedPreferences("dammbrowser", Context.MODE_PRIVATE)
 
-    /** "auto", "webview" oder "gecko" */
-    var engine: String
-        get() = p.getString("engine", "auto")!!
-        set(v) = p.edit().putString("engine", v).apply()
     var suche: Suche
         get() = Suche.entries.firstOrNull { it.name == p.getString("suche", null) } ?: Suche.FRAGFINN
         set(v) = p.edit().putString("suche", v.name).apply()
@@ -26,17 +22,45 @@ class Speicher(c: Context) {
     var favSchule: List<Favorit>
         get() = Favorit.liste(p.getString("favSchule", null), Favorit.SCHULE).ifEmpty { VORGABE }
         set(v) = p.edit().putString("favSchule", Favorit.json(v)).apply()
-    var favKlasse: List<Favorit>
+    val favKlasse: List<Favorit>
         get() = Favorit.liste(p.getString("favKlasse", null), Favorit.KLASSE)
-        set(v) = p.edit().putString("favKlasse", Favorit.json(v)).putLong("favKlasseGeaendert", System.currentTimeMillis()).apply()
     /** Klassen-Favoriten am Board geändert, aber noch nicht in der Nextcloud */
-    var favKlasseOffen: Boolean
-        get() = p.getBoolean("favKlasseOffen", false)
-        set(v) = p.edit().putBoolean("favKlasseOffen", v).apply()
+    val favKlasseOffen: Boolean get() = p.getBoolean("favKlasseOffen", false)
+    /** Stand des letzten Abgleichs – der Unterschied zu [favKlasse] sind die eigenen Änderungen */
+    val favKlasseBasis: List<Favorit>
+        get() = Favorit.liste(p.getString("favKlasseBasis", null), Favorit.KLASSE)
 
-    var regeln: Regeln
-        get() = Regeln.aus(p.getString("regeln", null))
-        set(v) = p.edit().putString("regeln", v.json()).apply()
+    /** Änderung am Board (Haupt-Thread) */
+    @Synchronized
+    fun favKlasseAendern(aendern: (List<Favorit>) -> List<Favorit>): List<Favorit> {
+        val alt = favKlasse
+        val neu = aendern(alt)
+        p.edit().apply {
+            if (!favKlasseOffen) putString("favKlasseBasis", Favorit.json(alt))
+            putString("favKlasse", Favorit.json(neu)).putBoolean("favKlasseOffen", true)
+        }.apply()
+        return neu
+    }
+
+    /** Ergebnis des Abgleichs (Hintergrund); was seit [vorher] am Board dazukam, bleibt offen für das nächste Mal */
+    @Synchronized
+    fun favKlasseUebernehmen(vorher: List<Favorit>, neu: List<Favorit>) {
+        val jetzt = favKlasse
+        p.edit().putString("favKlasse", Favorit.json(Favorit.vereinen(vorher, jetzt, neu))).putString("favKlasseBasis", Favorit.json(neu))
+            .putBoolean("favKlasseOffen", jetzt != vorher).apply()
+    }
+
+    fun klasseVergessen() = p.edit().remove("favKlasse").remove("favKlasseBasis").remove("favKlasseOffen").apply()
+
+    /** Wird bei jedem Seitenaufruf gefragt – deshalb nur einmal aus dem Speicher gelesen */
+    @Volatile
+    var regeln: Regeln = Regeln.aus(p.getString("regeln", null))
+        set(v) { field = v; p.edit().putString("regeln", v.json()).apply() }
+
+    /** Seit dem letzten Abmelden wurde gesurft (gemerkt, damit auch nach einem Neustart aufgeräumt wird) */
+    var benutzt: Boolean
+        get() = if (p.contains("benutzt")) p.getBoolean("benutzt", false) else verlauf.isNotEmpty()
+        set(v) = p.edit().putBoolean("benutzt", v).apply()
 
     var letzterAbgleich: Long
         get() = p.getLong("abgleich", 0)
@@ -50,17 +74,9 @@ class Speicher(c: Context) {
             val a = JSONArray(p.getString("verlauf", "[]"))
             (0 until a.length()).map { a.getJSONObject(it).let { o -> Besuch(o.optString("t"), o.optString("u"), o.optLong("z")) } }
         } catch (_: Exception) { emptyList() }
-        set(v) = p.edit().putString("verlauf", JSONArray(v.take(MAX_VERLAUF).map { JSONObject().put("t", it.titel).put("u", it.url).put("z", it.zeit) }).toString()).apply()
-
-    fun besucht(titel: String?, url: String) {
-        if (!url.startsWith("http")) return
-        val alt = verlauf
-        if (alt.firstOrNull()?.url == url) { if (!titel.isNullOrBlank() && alt.first().titel != titel) verlauf = listOf(alt.first().copy(titel = titel)) + alt.drop(1); return }
-        verlauf = listOf(Besuch(titel?.takeIf { it.isNotBlank() } ?: Adresse.kurz(url), url, System.currentTimeMillis())) + alt
-    }
+        set(v) = p.edit().putString("verlauf", JSONArray(v.map { JSONObject().put("t", it.titel).put("u", it.url).put("z", it.zeit) }).toString()).apply()
 
     companion object {
-        const val MAX_VERLAUF = 300
         /** Bis die Schule eigene Favoriten in DammBrowser/Alle ablegt */
         val VORGABE = listOf(
             Favorit("fragFINN", "https://www.fragfinn.de/", Favorit.SCHULE),

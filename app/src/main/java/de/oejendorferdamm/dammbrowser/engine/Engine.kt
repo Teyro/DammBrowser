@@ -1,15 +1,15 @@
 package de.oejendorferdamm.dammbrowser.engine
 
 import android.graphics.Bitmap
+import android.net.Uri
 import android.view.View
 import java.io.InputStream
 
 /**
- * Was die Oberfläche von einer Browser-Engine braucht – WebView und GeckoView setzen es gleich um,
- * die Oberfläche merkt keinen Unterschied.
+ * Was die Oberfläche von einer Browser-Engine braucht. Jede Variante (src/firefox, src/webview) bringt genau eine mit,
+ * erzeugt über [Variante]. Eine Engine lebt von der Startseite bis zur nächsten Startseite.
  */
 interface Engine {
-    val name: String
     val ansicht: View
     fun laden(url: String)
     fun zurueck()
@@ -17,9 +17,10 @@ interface Engine {
     fun neuLaden()
     /** 1.0 = normal, 1.25, 1.5 = Tafel-Zoom */
     fun zoom(faktor: Float)
+    fun vollbildAus()
     /** Sichtbarer Ausschnitt als Bild (null = ging nicht) */
     fun bild(fertig: (Bitmap?) -> Unit)
-    /** Logins, Cookies, Speicher und Verlauf der Engine löschen */
+    /** Logins, Cookies und Speicher aller Seiten löschen */
     fun abmelden()
     fun zerstoeren()
 }
@@ -37,4 +38,10 @@ class Ereignisse(
     val download: (DownloadQuelle) -> Unit,
     /** false = Seite gesperrt (Regeln der Schule); die Engine lädt sie dann nicht */
     val darf: (String) -> Boolean,
+    /** Vollbild an/aus; [View] = eigene Ansicht dafür (nur WebView) */
+    val vollbild: (Boolean, View?) -> Unit,
+    /** Dateiauswahl für „Hochladen“ auf einer Seite; leere Liste = abgebrochen */
+    val dateien: (typen: List<String>, mehrere: Boolean, fertig: (List<Uri>) -> Unit) -> Unit,
+    /** Der Seiten-Prozess ist weg (Absturz, Speicher knapp) – diese Engine ist unbrauchbar */
+    val abgestuerzt: () -> Unit,
 )

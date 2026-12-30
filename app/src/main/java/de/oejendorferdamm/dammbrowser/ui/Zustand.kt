@@ -21,9 +21,11 @@ class Zustand {
     var kannVor by mutableStateOf(false)
     var aufStart by mutableStateOf(true)
     var zoomStufe by mutableIntStateOf(0)
-    var engineName by mutableStateOf("")
-    /** Ansicht der aktuellen Engine (wechselt beim Engine-Tausch) */
+    /** Ansicht der aktuellen Engine (neue nach jeder Rückkehr zur Startseite) */
     var ansicht by mutableStateOf<android.view.View?>(null)
+    /** Seite im Vollbild (Video): Leiste weg; [vollbildAnsicht] liegt dann über der Seite (nur WebView) */
+    var vollbild by mutableStateOf(false)
+    var vollbildAnsicht by mutableStateOf<android.view.View?>(null)
     var reiter by mutableStateOf<Reiter?>(null)
     var menue by mutableStateOf(false)
     var dialog by mutableStateOf<Dialog?>(null)
@@ -35,8 +37,6 @@ class Zustand {
     val favKlasse = mutableStateListOf<Favorit>()
     val verlauf = mutableStateListOf<Besuch>()
     val downloads = mutableStateListOf<Download>()
-    /** Zählt hoch, wenn sich ein Download-Fortschritt ändert (Download selbst ist kein State) */
-    var downloadTakt by mutableIntStateOf(0)
 
     fun melde(text: String) { meldung = text }
 }

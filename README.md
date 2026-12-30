@@ -1,10 +1,16 @@
 # DammBrowser
 
-Schlanker Schul-Browser für die Clevertouch-Boards der Schule Öjendorfer Damm – eine Oberfläche, zwei Engines.
+Schlanker Schul-Browser für die Clevertouch-Boards der Schule Öjendorfer Damm – eine Oberfläche, zwei Varianten:
 
-- **Engine automatisch:** ab Android 10 mit aktueller WebView (≥ 120) die eingebaute Android-WebView (Chromium),
-  sonst **GeckoView** von Mozilla (Firefox-Engine, bringt sich selbst mit – auch auf Android 8 aktuell).
-  In den Einstellungen fest wählbar.
+| | **DammBrowser FF** | **DammBrowser WebView** |
+|---|---|---|
+| Engine | GeckoView von Mozilla (Firefox), immer dabei | eingebaute Android-WebView (Chromium) |
+| Geeignet für | alle Boards ab Android 8, auch mit alter WebView | Boards mit aktueller WebView (≥ 120) |
+| Datei | `DammBrowser-FF-<abi>.apk` (~95 MB) | `DammBrowser-WebView.apk` (wenige MB) |
+| App-ID | `de.oejendorferdamm.dammbrowser` | `de.oejendorferdamm.dammbrowser.webview` |
+
+Beide lassen sich nebeneinander installieren; Verlauf, Logins und Einstellungen sind getrennt.
+
 - **Startseite** mit Uhr, Suche (fragFINN, Blinde Kuh oder Startpage) und großen Kacheln wie im DammLauncher.
 - **Favoriten** der Schule (`DammBrowser/Alle/favoriten.json`) und der Klasse (`DammBrowser/Klasse 2b/favoriten.json`) –
   ☆ auf einer Seite teilt sie mit allen Boards der Klasse.
@@ -17,7 +23,9 @@ Schlanker Schul-Browser für die Clevertouch-Boards der Schule Öjendorfer Damm 
 
 ## Bauen
 
-Braucht JDK 21. `./gradlew assembleDebug` – eine APK je Prozessor-Art (Gecko ist groß).
-Release: Push auf `main` baut und veröffentlicht `DammBrowser-<abi>.apk`. Version = Datum (`26.12.28`).
+Braucht JDK 21. `./gradlew assembleFirefoxDebug` bzw. `assembleWebviewDebug`. Gemeinsamer Code in `app/src/main`,
+die Engines in `app/src/firefox` und `app/src/webview`.
+Release: Push auf `main` baut und veröffentlicht alle APKs. Version = Datum (`26.12.30`).
+Push auf `pruefung` testet beide Varianten im Emulator (`scripts/ui_pruefung.py`), Ergebnis im Zweig `pruefung-ergebnis`.
 
 Lizenz: GPL v3. GeckoView: MPL 2.0.

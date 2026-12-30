@@ -6,19 +6,26 @@ package de.oejendorferdamm.dammbrowser
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
-import android.os.Build
+import android.media.AudioManager
+import android.net.Uri
 import android.os.Bundle
-import android.view.MotionEvent
+import android.os.Looper
+import android.os.SystemClock
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import de.oejendorferdamm.dammbrowser.engine.Engine
 import de.oejendorferdamm.dammbrowser.engine.Ereignisse
-import de.oejendorferdamm.dammbrowser.engine.GeckoEngine
-import de.oejendorferdamm.dammbrowser.engine.WebViewEngine
+import de.oejendorferdamm.dammbrowser.engine.Variante
 import de.oejendorferdamm.dammbrowser.kern.Abgleich
 import de.oejendorferdamm.dammbrowser.kern.Adresse
+import de.oejendorferdamm.dammbrowser.kern.Besuch
 import de.oejendorferdamm.dammbrowser.kern.Download
 import de.oejendorferdamm.dammbrowser.kern.Downloads
 import de.oejendorferdamm.dammbrowser.kern.Favorit
@@ -38,18 +45,28 @@ class MainActivity : ComponentActivity(), Steuerung {
     private lateinit var s: Speicher
     private val z = Zustand()
     private var engine: Engine? = null
-    private var letzteBeruehrung = System.currentTimeMillis()
-    /** Seit dem letzten Zurücksetzen wurde gesurft → nach der Ruhezeit aufräumen */
-    private var benutzt = false
+    private var letzteBeruehrung = SystemClock.elapsedRealtime()
+    /** Die Engine hat noch keine Seite geladen */
+    private var frisch = true
+    /** Zählt die Engines: Nachzügler einer verworfenen Engine zählen nicht mehr */
+    private var engineNr = 0
+    private var dateiAntwort: ((List<Uri>) -> Unit)? = null
+    private val dateiwahl = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val clip = r.data?.clipData
+        val l = if (clip != null) (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } else listOfNotNull(r.data?.data)
+        dateiAntwort?.invoke(if (r.resultCode == RESULT_OK) l else emptyList()); dateiAntwort = null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         s = Speicher(this)
         z.favSchule.addAll(s.favSchule); z.favKlasse.addAll(s.favKlasse); z.verlauf.addAll(s.verlauf)
         z.downloads.addAll(Downloads.vorhandene(this))
-        engineStarten()
         setContent { Oberflaeche(z, this) }
-        intent?.dataString?.let { if (it.startsWith("http")) oeffne(it) }
+        // nur beim echten Start, nicht nach einem Neuaufbau (Sprache, Schriftgröße geändert)
+        if (savedInstanceState == null) intent?.dataString?.let { if (it.startsWith("http")) oeffne(it) }
+        engineVorbereiten()
+        Variante.warnung()?.let(z::melde)
         lifecycleScope.launch { while (true) { abgleich(); delay(Random.nextLong(30, 46) * 60_000L) } }   // wie der Launcher: 30–45 min
         lifecycleScope.launch { while (true) { delay(30_000); ruhePruefen() } }
     }
@@ -59,69 +76,106 @@ class MainActivity : ComponentActivity(), Steuerung {
         intent.dataString?.let { if (it.startsWith("http")) oeffne(it) }
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        letzteBeruehrung = System.currentTimeMillis()
-        return super.dispatchTouchEvent(ev)
-    }
+    override fun onUserInteraction() { letzteBeruehrung = SystemClock.elapsedRealtime() }
 
     override fun onDestroy() { engine?.zerstoeren(); super.onDestroy() }
 
     // ---------- Engine ----------
 
-    /** "auto": ab Android 10 mit aktueller WebView die WebView, sonst Gecko */
-    private fun engineArt(): String = when (s.engine) {
-        "webview", "gecko" -> s.engine
-        else -> if (Build.VERSION.SDK_INT >= 29 && WebViewEngine.version() >= MIN_WEBVIEW) "webview" else "gecko"
-    }
+    /** Erst wenn die Startseite steht: So ist die App sofort da und die erste Seite trotzdem schnell */
+    private fun engineVorbereiten() = Looper.myQueue().addIdleHandler { if (engine == null && !isDestroyed) engineStarten(); false }
 
     private fun engineStarten() {
+        val nr = ++engineNr
+        fun gilt() = nr == engineNr && !z.aufStart
         val e = Ereignisse(
-            adresse = { z.adresse = it },
-            titel = { z.titel = it },
-            fortschritt = { z.fortschritt = it },
-            navigation = { zur, vor -> z.kannZurueck = zur; z.kannVor = vor },
-            fertig = { url, titel -> if (!z.aufStart) { s.besucht(titel, url); z.verlauf.clear(); z.verlauf.addAll(s.verlauf) } },
+            adresse = { if (gilt() && it.startsWith("http")) z.adresse = it },
+            titel = { if (gilt()) z.titel = it },
+            fortschritt = { if (gilt()) z.fortschritt = it },
+            navigation = { zur, vor -> if (gilt()) { z.kannZurueck = zur; z.kannVor = vor } },
+            fertig = { url, titel -> if (gilt()) besucht(titel, url) },
             download = { q ->
-                val d = Downloads.starte(this, q) { runOnUiThread { z.downloadTakt++ ; if (it.fertig) z.melde("Download fertig: ${it.datei.name}") else if (it.fehler) z.melde("Download fehlgeschlagen") } }
+                val d = Downloads.starte(this, q) { runOnUiThread { z.melde(if (it.fertig) "Download fertig: ${it.datei.name}" else "Download fehlgeschlagen") } }
                 z.downloads.add(0, d); z.neuerDownload = true; z.melde("Download läuft: ${d.datei.name}")
             },
-            darf = { url -> s.regeln.darf(url, s.nurErlaubte).also { if (!it) runOnUiThread { z.melde("Diese Seite ist an der Schule gesperrt") } } },
+            darf = { url -> darf(url) },
+            vollbild = { an, ansicht -> if (nr == engineNr) vollbild(an, ansicht) },
+            dateien = ::dateiWaehlen,
+            abgestuerzt = {
+                if (nr == engineNr) {
+                    if (!z.aufStart) z.melde("Die Seite ist abgestürzt – bitte noch einmal öffnen")
+                    frisch = false; start()
+                }
+            },
         )
-        val art = engineArt()
-        engine = try { if (art == "webview") WebViewEngine(this, e) else GeckoEngine(this, e) }
-                 catch (_: Throwable) { if (art == "webview") GeckoEngine(this, e) else WebViewEngine(this, e) }   // Rückfall, falls eine Engine fehlt
-        z.engineName = engine!!.name
-        z.ansicht = engine!!.ansicht
-        engine!!.zoom(ZOOM[z.zoomStufe])
+        frisch = true
+        engine = try { Variante.engine(this, e).also { it.zoom(ZOOM[z.zoomStufe]) } } catch (_: Throwable) { null }
+        z.ansicht = engine?.ansicht
     }
 
-    override fun engineWechseln(art: String) {
-        s.engine = art
-        val url = z.adresse.takeIf { !z.aufStart && it.startsWith("http") }
-        engine?.zerstoeren()
-        engineStarten()
-        url?.let { engine?.laden(it) }
-        z.melde("Engine: ${z.engineName}")
+    private fun engineVerwerfen() {
+        engineNr++
+        vollbild(false, null)
+        z.ansicht = null; z.kannZurueck = false; z.kannVor = false; z.fortschritt = 100; z.titel = ""
+        engine?.zerstoeren(); engine = null
     }
 
-    override fun engineWahl() = s.engine
-    override fun engineAuto() = if (Build.VERSION.SDK_INT >= 29 && WebViewEngine.version() >= MIN_WEBVIEW) "WebView" else "Gecko"
+    private fun vollbild(an: Boolean, ansicht: View?) {
+        if (an == z.vollbild && ansicht == z.vollbildAnsicht) return
+        z.vollbild = an; z.vollbildAnsicht = ansicht
+        WindowCompat.getInsetsController(window, window.decorView).run {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (an) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun vollbildAus() { if (z.vollbild) { engine?.vollbildAus(); vollbild(false, null) } }
+
+    private fun dateiWaehlen(typen: List<String>, mehrere: Boolean, fertig: (List<Uri>) -> Unit) {
+        dateiAntwort?.invoke(emptyList())
+        dateiAntwort = fertig
+        // Seiten nennen Typen („image/*“) oder Endungen („.pdf“)
+        val mimes = typen.flatMap { it.split(',') }.map { it.trim() }.mapNotNull {
+            if (it.startsWith(".")) android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.drop(1).lowercase()) else it.takeIf { t -> '/' in t }
+        }
+        val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mimes.singleOrNull() ?: "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, mehrere)
+        if (mimes.size > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toTypedArray())
+        try { dateiwahl.launch(i) } catch (_: ActivityNotFoundException) { dateiAntwort = null; fertig(emptyList()); z.melde("Keine Dateiauswahl auf diesem Gerät") }
+    }
+
+    private fun darf(url: String): Boolean = s.regeln.darf(url, s.nurErlaubte).also { if (!it) z.melde("Diese Seite ist an der Schule gesperrt") }
+
+    private fun besucht(titel: String?, url: String) {
+        val alt = z.verlauf.toList()
+        val neu = Besuch.dazu(alt, titel, url, System.currentTimeMillis())
+        if (neu === alt) return
+        z.verlauf.clear(); z.verlauf.addAll(neu)
+        s.verlauf = neu
+    }
 
     // ---------- Steuerung aus der Oberfläche ----------
 
     override fun eingabe(text: String) { if (text.isNotBlank()) oeffne(Adresse.ausEingabe(text, s.suche)) }
 
     override fun oeffne(url: String) {
-        if (!s.regeln.darf(url, s.nurErlaubte)) { z.melde("Diese Seite ist an der Schule gesperrt"); return }
+        if (!darf(url)) return
+        if (engine == null) engineStarten()
+        val e = engine ?: return z.melde("Browser-Engine fehlt – Android-WebView aktualisieren")
+        vollbildAus()
         z.aufStart = false; z.reiter = null; z.menue = false; z.dialog = null
-        z.adresse = url; benutzt = true
-        engine?.laden(url)
+        z.adresse = url; frisch = false
+        if (!s.benutzt) s.benutzt = true
+        e.laden(url)
     }
 
     override fun zurueck() { if (z.kannZurueck) engine?.zurueck() else start() }
     override fun vor() { engine?.vor() }
     override fun neuLaden() { if (!z.aufStart) engine?.neuLaden() }
-    override fun start() { z.aufStart = true; z.adresse = ""; z.reiter = null; z.menue = false }
+    /** Zur Startseite. Die Engine wird verworfen: Töne und Skripte der Seite enden, „Zurück“ beginnt neu, der Speicher wird frei */
+    override fun start() {
+        z.aufStart = true; z.adresse = ""; z.reiter = null; z.menue = false
+        if (!frisch) { engineVerwerfen(); engineVorbereiten() }
+    }
 
     override fun zoom() {
         z.zoomStufe = (z.zoomStufe + 1) % ZOOM.size
@@ -135,14 +189,14 @@ class MainActivity : ComponentActivity(), Steuerung {
         val url = z.adresse.takeIf { !z.aufStart && it.startsWith("http") } ?: return z.melde("Erst eine Seite öffnen")
         if (z.favSchule.any { it.url == url }) return z.melde("Favorit der Schule – nur in der Nextcloud änderbar")
         val war = z.favKlasse.any { it.url == url }
-        favKlasseSetzen(if (war) z.favKlasse.filter { it.url != url } else z.favKlasse + Favorit(z.titel.ifBlank { Adresse.kurz(url) }.take(40), url))
+        favKlasseAendern { l -> if (war) l.filter { it.url != url } else l + Favorit(z.titel.ifBlank { Adresse.kurz(url) }.take(40), url) }
         z.melde(if (war) "Favorit entfernt" else "Favorit gespeichert – gilt für alle Boards der Klasse")
     }
 
-    override fun favoritEntfernen(f: Favorit) { if (f.herkunft == Favorit.KLASSE) favKlasseSetzen(z.favKlasse.filter { it.url != f.url }) }
+    override fun favoritEntfernen(f: Favorit) { if (f.herkunft == Favorit.KLASSE) favKlasseAendern { l -> l.filter { it.url != f.url } } }
 
-    private fun favKlasseSetzen(neu: List<Favorit>) {
-        s.favKlasse = neu; s.favKlasseOffen = true
+    private fun favKlasseAendern(aendern: (List<Favorit>) -> List<Favorit>) {
+        val neu = s.favKlasseAendern(aendern)
         z.favKlasse.clear(); z.favKlasse.addAll(neu)
         lifecycleScope.launch { abgleich() }
     }
@@ -150,17 +204,22 @@ class MainActivity : ComponentActivity(), Steuerung {
     override fun verlaufLeeren() { s.verlauf = emptyList(); z.verlauf.clear() }
 
     override fun abmelden() {
+        // erst die Seite beenden, dann löschen – sonst legt sie ihre Cookies gleich wieder an
+        z.zoomStufe = 0; z.dialog = null
+        start()
+        if (engine == null) engineStarten()
+        engine?.zoom(ZOOM[0])
         engine?.abmelden()
         s.verlauf = emptyList(); z.verlauf.clear()
-        z.zoomStufe = 0; engine?.zoom(1f)
-        z.dialog = null; benutzt = false
-        start()
+        s.benutzt = false
         z.melde("Alles abgemeldet – bereit für die nächste Klasse")
     }
 
     private fun ruhePruefen() {
-        if (s.ruhe <= 0 || !benutzt) return
-        if (System.currentTimeMillis() - letzteBeruehrung >= s.ruhe * 60_000L) abmelden()
+        if (s.ruhe <= 0 || !s.benutzt) return
+        // Film oder Hörspiel läuft: die Klasse schaut zu, ohne die Tafel zu berühren
+        if (getSystemService(AudioManager::class.java).isMusicActive) letzteBeruehrung = SystemClock.elapsedRealtime()
+        if (SystemClock.elapsedRealtime() - letzteBeruehrung >= s.ruhe * 60_000L) abmelden()
     }
 
     private suspend fun abgleich() {
@@ -179,9 +238,10 @@ class MainActivity : ComponentActivity(), Steuerung {
             if (b == null) return@bild z.melde("Bild ging nicht")
             lifecycleScope.launch {
                 val f = withContext(Dispatchers.IO) {
-                    Downloads.freieDatei(Downloads.ordner(this@MainActivity), "Seite " + java.text.SimpleDateFormat("d.M. HH-mm", java.util.Locale.GERMANY).format(java.util.Date()) + ".png")
-                        .also { d -> d.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-                }
+                    try { Downloads.freieDatei(Downloads.ordner(this@MainActivity), "Seite " + java.text.SimpleDateFormat("d.M. HH-mm", java.util.Locale.GERMANY).format(java.util.Date()) + ".png")
+                        .also { d -> d.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+                    catch (_: java.io.IOException) { null }
+                } ?: return@launch z.melde("Bild ging nicht – Speicher voll?")
                 z.downloads.add(0, Download(f, "image/png", f.length(), fertig = true)); z.neuerDownload = true
                 z.melde("Bild gespeichert – in Downloads")
             }
@@ -214,14 +274,11 @@ class MainActivity : ComponentActivity(), Steuerung {
     override fun nurErlaubte() = s.nurErlaubte
     override fun nurErlaubteSetzen(an: Boolean) { s.nurErlaubte = an }
     override fun schuleSperrt() = s.regeln.nurErlaubte
-    override fun webViewVersion() = WebViewEngine.version()
 
     override fun dialog(d: Dialog?) { z.dialog = d; z.menue = false }
 
     companion object {
         val ZOOM = floatArrayOf(1f, 1.25f, 1.5f)
-        /** Ältere WebView-Versionen bekommen keine Sicherheitsupdates mehr → dann Gecko */
-        const val MIN_WEBVIEW = 120
     }
 }
 

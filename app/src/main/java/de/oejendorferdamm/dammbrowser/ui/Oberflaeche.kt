@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import de.oejendorferdamm.dammbrowser.engine.Variante
 import de.oejendorferdamm.dammbrowser.kern.Adresse
 import de.oejendorferdamm.dammbrowser.kern.Download
 import de.oejendorferdamm.dammbrowser.kern.Favorit
@@ -62,7 +65,7 @@ interface Steuerung {
     fun abmelden()
     fun bildSpeichern()
     fun downloadOeffnen(d: Download); fun downloadHochladen(d: Download); fun downloadLoeschen(d: Download)
-    fun engineWechseln(art: String); fun engineWahl(): String; fun engineAuto(): String; fun webViewVersion(): Int
+    fun vollbildAus()
     fun suche(): Suche; fun sucheSetzen(x: Suche)
     fun ruhe(): Int; fun ruheSetzen(min: Int)
     fun nurErlaubte(): Boolean; fun nurErlaubteSetzen(an: Boolean); fun schuleSperrt(): Boolean
@@ -73,8 +76,9 @@ private val Rund = RoundedCornerShape(16.dp)
 
 @Composable
 fun Oberflaeche(z: Zustand, st: Steuerung) {
-    BackHandler(enabled = z.dialog != null || z.reiter != null || z.menue || !z.aufStart) {
+    BackHandler(enabled = z.vollbild || z.dialog != null || z.reiter != null || z.menue || !z.aufStart) {
         when {
+            z.vollbild -> st.vollbildAus()
             z.dialog != null -> z.dialog = null
             z.reiter != null -> z.reiter = null
             z.menue -> z.menue = false
@@ -82,14 +86,15 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
         }
     }
     Column(Modifier.fillMaxSize().background(Farben.Grund)) {
-        Leiste(z, st)
-        Box(Modifier.fillMaxWidth().height(3.dp)) {
+        if (!z.vollbild) Leiste(z, st)
+        if (!z.vollbild) Box(Modifier.fillMaxWidth().height(3.dp)) {
             if (!z.aufStart && z.fortschritt in 0..99)
                 LinearProgressIndicator(progress = { z.fortschritt / 100f }, modifier = Modifier.fillMaxSize(), color = Farben.Rot, trackColor = Color.Transparent)
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             // Die Engine bleibt immer eingehängt (Sitzung läuft weiter); die Startseite liegt darüber
-            z.ansicht?.let { v -> key(v) { AndroidView(factory = { (v.parent as? android.view.ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize()) } }
+            z.ansicht?.let { Eingebettet(it) }
+            z.vollbildAnsicht?.let { Eingebettet(it) }
             if (z.aufStart) Startseite(z, st)
             if (z.reiter != null) Bibliothek(z, st)
             if (z.menue) Menue(z, st)
@@ -104,6 +109,11 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
     }
 }
 
+@Composable
+private fun Eingebettet(v: android.view.View) = key(v) {
+    AndroidView(factory = { (v.parent as? android.view.ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize())
+}
+
 // ---------------------------------------------------------------- Leiste
 
 @Composable
@@ -111,7 +121,8 @@ private fun Leiste(z: Zustand, st: Steuerung) {
     val fokus = LocalFocusManager.current
     var text by remember { mutableStateOf("") }
     var bearbeitet by remember { mutableStateOf(false) }
-    LaunchedEffect(z.adresse) { if (!bearbeitet) text = if (z.aufStart) "" else Adresse.kurz(z.adresse) }
+    // bearbeitet: nach abgebrochener Eingabe wieder die echte Adresse zeigen
+    LaunchedEffect(z.adresse, z.aufStart, bearbeitet) { if (!bearbeitet) text = if (z.aufStart) "" else Adresse.kurz(z.adresse) }
     Row(Modifier.fillMaxWidth().background(Farben.Karte).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Knopf("←", "Zurück", aktiv = !z.aufStart) { st.zurueck() }
@@ -132,8 +143,6 @@ private fun Leiste(z: Zustand, st: Steuerung) {
                     modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) bearbeitet = false })
             }
         }
-        Text("Engine: ${z.engineName}", fontSize = 12.sp, color = Farben.Blau, fontWeight = FontWeight.Bold,
-            modifier = Modifier.clip(CircleShape).border(1.dp, Farben.Linie, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
         val fav = !z.aufStart && st.istFavorit(z.adresse)
         Knopf(if (fav) "★" else "☆", "Favorit", farbe = if (fav) Farben.Rot else Farben.Text) { st.favoritUmschalten() }
         Knopf(listOf("A+", "A++", "A")[z.zoomStufe], "Tafel-Zoom") { st.zoom() }
@@ -210,6 +219,11 @@ private fun Hinweis(text: String) =
 @Composable
 private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
     Abdunkeln { z.reiter = null }
+    val uhr = remember { DateFormat.getTimeInstance(DateFormat.SHORT, Locale.GERMANY) }
+    val nachTagen = remember(z.verlauf.toList()) {
+        val tag = SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY)
+        z.verlauf.groupBy { tag.format(Date(it.zeit)) }.toList()
+    }
     Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(460.dp).background(Farben.Karte).padding(vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Bibliothek", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Farben.Text, modifier = Modifier.weight(1f))
@@ -222,29 +236,29 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
                     modifier = Modifier.clip(CircleShape).background(if (an) Farben.Text else Color.Transparent).clickable { z.reiter = r }.padding(horizontal = 16.dp, vertical = 8.dp))
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+        // Lazy: bis zu 300 Verlaufseinträge, gezeichnet wird nur der sichtbare Teil
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             when (z.reiter) {
                 Reiter.FAVORITEN -> {
-                    Gruppe("Von der Schule")
-                    z.favSchule.forEach { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "🔒") { st.oeffne(f.url) } }
-                    Gruppe(if (z.favKlasse.isEmpty()) "Klasse – noch keine (☆ auf einer Seite)" else "Klasse")
-                    z.favKlasse.forEach { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "✕", rechtsKlick = { st.favoritEntfernen(f) }) { st.oeffne(f.url) } }
+                    item { Gruppe("Von der Schule") }
+                    items(z.favSchule) { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "🔒") { st.oeffne(f.url) } }
+                    item { Gruppe(if (z.favKlasse.isEmpty()) "Klasse – noch keine (☆ auf einer Seite)" else "Klasse") }
+                    items(z.favKlasse) { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "✕", rechtsKlick = { st.favoritEntfernen(f) }) { st.oeffne(f.url) } }
                 }
                 Reiter.VERLAUF -> {
-                    val uhr = DateFormat.getTimeInstance(DateFormat.SHORT, Locale.GERMANY)
-                    val tag = SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY)
-                    z.verlauf.groupBy { tag.format(Date(it.zeit)) }.forEach { (t, liste) ->
-                        Gruppe(t)
-                        liste.forEach { b -> Eintrag(b.titel, Adresse.kurz(b.url), null, rechts = uhr.format(Date(b.zeit))) { st.oeffne(b.url) } }
+                    nachTagen.forEach { (t, liste) ->
+                        item { Gruppe(t) }
+                        items(liste) { b -> Eintrag(b.titel, Adresse.kurz(b.url), null, rechts = uhr.format(Date(b.zeit))) { st.oeffne(b.url) } }
                     }
-                    if (z.verlauf.isEmpty()) Gruppe("Noch nichts besucht")
-                    else Text("Verlauf leeren", color = Farben.Rot, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp).clickable { st.verlaufLeeren() })
-                    Gruppe("Der Verlauf bleibt auf diesem Board und wird beim Abmelden gelöscht")
+                    item {
+                        if (z.verlauf.isEmpty()) Gruppe("Noch nichts besucht")
+                        else Text("Verlauf leeren", color = Farben.Rot, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { st.verlaufLeeren() }.padding(12.dp))
+                    }
+                    item { Gruppe("Der Verlauf bleibt auf diesem Board und wird beim Abmelden gelöscht") }
                 }
                 Reiter.DOWNLOADS -> {
-                    z.downloadTakt   // liest den Takt → neu zeichnen bei Fortschritt
-                    if (z.downloads.isEmpty()) Gruppe("Noch keine Downloads")
-                    z.downloads.toList().forEach { d -> DownloadZeile(d, st) }
+                    if (z.downloads.isEmpty()) item { Gruppe("Noch keine Downloads") }
+                    items(z.downloads) { d -> DownloadZeile(d, st) }
                 }
                 null -> {}
             }
@@ -387,14 +401,11 @@ private fun BoxScope.Abmelden(st: Steuerung) {
 
 @Composable
 private fun BoxScope.Einstellungen(z: Zustand, st: Steuerung) {
-    var engine by remember { mutableStateOf(st.engineWahl()) }
     var suche by remember { mutableStateOf(st.suche()) }
     var ruhe by remember { mutableIntStateOf(st.ruhe()) }
     var nur by remember { mutableStateOf(st.nurErlaubte()) }
     Fenster(st, "Einstellungen") {
-        Zeile("Engine", "Automatisch nimmt hier ${st.engineAuto()} (WebView ${st.webViewVersion().takeIf { it > 0 } ?: "unbekannt"}). Gerade aktiv: ${z.engineName}") {
-            Wahl(listOf("auto" to "Automatisch", "webview" to "WebView", "gecko" to "Gecko"), engine) { engine = it; st.engineWechseln(it) }
-        }
+        Zeile("Engine", Variante.warnung() ?: Variante.beschreibung()) {}
         Zeile("Suchmaschine", "fragFINN zeigt nur geprüfte Kinderseiten") {
             Wahl(Suche.entries.map { it to it.titel }, suche) { suche = it; st.sucheSetzen(it) }
         }

@@ -14,17 +14,25 @@ android {
         minSdk = 26
         targetSdk = 34
         // Version = Datum: Jahr.Monat.Tag (zweites Release am selben Tag: .1 dahinter)
-        versionName = "26.12.28"
+        versionName = "26.12.30"
         versionCode = versionName!!.split(".").map { it.toInt() }.let { p -> p[0] * 1_000_000 + p[1] * 10_000 + p[2] * 100 + p.getOrElse(3) { 0 } }
     }
 
-    // Gecko ist je Prozessor-Art ~150 MB groß → eine APK je Art statt einer riesigen (Boards: ARM 32 und 64 Bit)
+    // Zwei Apps aus einem Code: „firefox“ bringt GeckoView mit (groß, läuft auf jedem Board), „webview“ nutzt die
+    // eingebaute Android-WebView (klein). Eigene App-IDs → nebeneinander installierbar; Firefox behält die bisherige ID.
+    flavorDimensions += "engine"
+    productFlavors {
+        create("firefox") { dimension = "engine"; manifestPlaceholders["appName"] = "DammBrowser FF" }
+        create("webview") { dimension = "engine"; applicationIdSuffix = ".webview"; manifestPlaceholders["appName"] = "DammBrowser WebView" }
+    }
+
+    // Gecko ist je Prozessor-Art ~150 MB groß → eine APK je Art; die WebView-Variante braucht nur die gemeinsame (siehe unten)
     splits {
         abi {
             isEnable = true
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
@@ -48,6 +56,12 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (releaseKeystorePfad != null) signingConfig = signingConfigs.getByName("release")
         }
+        // Wie Release (R8), aber mit Debug-Schlüssel installierbar – für die Prüfung im Emulator
+        create("pruefung") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     // Gecko-Bibliotheken komprimiert in die APK (sonst ~200 MB Download); Android entpackt sie beim Installieren
@@ -60,8 +74,14 @@ android {
     buildFeatures { compose = true }
 }
 
+androidComponents {
+    onVariants { v ->
+        v.outputs.forEach { o -> o.enabled.set(o.filters.isEmpty() == (v.flavorName == "webview")) }
+    }
+}
+
 dependencies {
-    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
+    "firefoxImplementation"("org.mozilla.geckoview:geckoview:161.0.20261130185826")
     implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")

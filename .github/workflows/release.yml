@@ -32,7 +32,7 @@ jobs:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
 
       - name: Signierte Release-APK bauen
-        run: ./gradlew testDebugUnitTest assembleRelease
+        run: ./gradlew testFirefoxDebugUnitTest testWebviewDebugUnitTest assembleRelease
         env:
           RELEASE_KEYSTORE_PATH: release-keystore.p12
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -50,11 +50,12 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: APKs für die Veröffentlichung umbenennen (eine je Prozessor-Art)
+      - name: APKs für die Veröffentlichung umbenennen (Firefox je Prozessor-Art, WebView eine für alle)
         run: |
           for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp app/build/outputs/apk/release/app-$abi-release.apk DammBrowser-$abi.apk
+            cp app/build/outputs/apk/firefox/release/app-firefox-$abi-release.apk DammBrowser-FF-$abi.apk
           done
+          cp app/build/outputs/apk/webview/release/app-webview-universal-release.apk DammBrowser-WebView.apk
 
       - name: GitHub-Release veröffentlichen (oder aktualisieren)
         env:

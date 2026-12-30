@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Klickt eine Variante im Emulator durch: python3 scripts/ui_pruefung.py <App-ID>
+Die Seiten liefert ein kleiner Server auf diesem Rechner; sie melden über /log, was im Browser wirklich passiert."""
+import http.server, os, re, subprocess, sys, threading, time
+from xml.etree import ElementTree as ET
+
+APP = sys.argv[1]
+WEB = "http://localhost:8765"
+LOG, PULSE, COOKIES = [], [], {}
+SEITE = """<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content="width=device-width"><title>{t}</title>
+<body style="font:30px sans-serif;margin:0">{b}<script>
+function log(x){{fetch('/log?'+encodeURIComponent(x))}}
+addEventListener('pageshow',()=>log('da '+location.pathname));{js}</script>"""
+FLAECHE = '<div style="position:fixed;inset:0;background:#cde;display:flex;align-items:center;justify-content:center" onclick="{0}">{1}</div>'
+SEITEN = {
+    "/eins": ("Eins", "<h1>Eins</h1>", "if(!sessionStorage.x){sessionStorage.x=1;setTimeout(()=>location='/zwei',1500)}setInterval(()=>fetch('/puls'),300)"),
+    "/zwei": ("Zwei", "<h1>Zwei</h1>", "setInterval(()=>fetch('/puls'),300)"),
+    "/frage": ("Frage", FLAECHE.format("log('antwort '+confirm('Wirklich?'))", "Tippen"), ""),
+    "/liste": ("Liste", '<select id=s style="position:fixed;inset:0;width:100%;height:100%;font-size:40px" onchange="log(\'wahl \'+s.value)"><option>Eins<optgroup label=Gruppe><option>Zwei<option>Drei</optgroup></select>', ""),
+    "/voll": ("Voll", FLAECHE.format("document.documentElement.requestFullscreen()", "Vollbild"), "document.addEventListener('fullscreenchange',()=>log('voll '+!!document.fullscreenElement))"),
+    "/keks": ("Keks", "<h1>Keks</h1>", "document.cookie='login=kim;max-age=99999';localStorage.login='kim';setInterval(()=>{document.cookie='login=kim;max-age=99999'},100)"),
+    "/kekse": ("Kekse", "<h1>Kekse</h1>", "log('kekse ['+document.cookie+'] ['+(localStorage.login||'')+']')"),
+}
+
+class Server(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def antwort(self, b, typ="text/html; charset=utf-8", **k):
+        self.send_response(200); self.send_header("Content-Type", typ); self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        for n, w in k.items(): self.send_header(n.replace("_", "-"), w)
+        self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        from urllib.parse import unquote
+        p, _, q = self.path.partition("?")
+        try:
+            if p == "/log": LOG.append(unquote(q)); print("   Seite:", unquote(q), flush=True); return self.antwort(b"ok")
+            if p == "/puls": PULSE.append(time.time()); return self.antwort(b"ok")
+            if p == "/langsam":
+                self.send_response(200); self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Disposition", 'attachment; filename="100% Blatt.bin"'); self.send_header("Content-Length", str(20 * 50000)); self.end_headers()
+                for _ in range(20): self.wfile.write(b"x" * 50000); self.wfile.flush(); time.sleep(0.5)
+                return
+            if p in SEITEN: t, b, js = SEITEN[p]; return self.antwort(SEITE.format(t=t, b=b, js=js).encode())
+            self.send_error(404)
+        except (BrokenPipeError, ConnectionResetError): print("   abgebrochen:", p, flush=True)
+
+def sh(*a, t=60):
+    try: return subprocess.run(["adb", "shell", *a], capture_output=True, text=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: return ""
+def bild(n):
+    os.makedirs("ergebnis", exist_ok=True)
+    with open(f"ergebnis/{n}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+def knoten():
+    for _ in range(4):
+        sh("uiautomator", "dump", "/sdcard/ui.xml"); x = sh("cat", "/sdcard/ui.xml")
+        try: return [(n.get("text") or "", n.get("bounds")) for n in ET.fromstring(x).iter("node")]
+        except ET.ParseError: time.sleep(1)
+    return []
+def sieht(text): return any(text.lower() in t.lower() for t, _ in knoten())
+def tippe(text, exakt=False):
+    for t, b in knoten():
+        if (t == text if exakt else text.lower() in t.lower()):
+            x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", b)); sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)); return True
+    print("   nicht gefunden:", text); return False
+def mitte():
+    b, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm", "size"))[-1])
+    if sh("dumpsys", "window").find("mCurrentRotation=ROTATION_90") >= 0 or "mRotation=1" in sh("dumpsys", "window"): b, h = h, b
+    sh("input", "tap", str(b // 2), str(h * 6 // 10))
+def oeffne(p): sh("am", "start", "-a", "android.intent.action.VIEW", "-d", WEB + p, "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
+def warte(was, sek=25):
+    ende = time.time() + sek
+    while time.time() < ende:
+        if was(): return True
+        time.sleep(0.3)
+    return False
+def geloggt(x, sek=25): return warte(lambda: any(l.startswith(x) for l in LOG), sek)
+def zurueck(): sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1.5)
+
+fehler = []
+def pruefe(name, ok):
+    print(("OK      " if ok else "FEHLER  ") + name, flush=True)
+    if not ok: fehler.append(name); bild("fehler-" + re.sub(r"\W+", "-", name))
+
+threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8765), Server).serve_forever, daemon=True).start()
+subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"], check=True)
+
+start = sh("am", "start", "-W", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
+print("Startzeit:", re.findall(r"TotalTime: (\d+)", start), "ms", flush=True)
+time.sleep(6); pruefe("Startseite", sieht("Suchen mit")); bild("1-start")
+
+oeffne("/eins"); pruefe("Seite über http lädt", geloggt("da /eins", 60)); pruefe("Link folgt", geloggt("da /zwei"))
+time.sleep(2); bild("2-seite"); LOG.clear()
+zurueck(); pruefe("Zurück zur vorigen Seite", geloggt("da /eins"))
+zurueck(); pruefe("Zurück zur Startseite", sieht("Suchen mit"))
+time.sleep(2); PULSE.clear(); time.sleep(3); pruefe("Seite läuft auf der Startseite nicht weiter", not PULSE)
+LOG.clear(); oeffne("/zwei"); geloggt("da /zwei"); time.sleep(1); zurueck(); pruefe("Neue Seite kennt die alte nicht mehr", sieht("Suchen mit"))
+
+oeffne("/frage"); geloggt("da /frage"); time.sleep(2); mitte(); time.sleep(2); bild("3-frage"); tippe("OK", True); pruefe("Rückfrage (confirm)", geloggt("antwort true", 8))
+oeffne("/liste"); geloggt("da /liste"); time.sleep(2); mitte(); time.sleep(2); bild("4-liste"); tippe("Zwei", True); pruefe("Auswahlliste", geloggt("wahl Zwei", 8))
+oeffne("/voll"); geloggt("da /voll"); time.sleep(2); mitte(); pruefe("Vollbild an", geloggt("voll true", 8)); time.sleep(2); bild("5-vollbild")
+pruefe("Leiste im Vollbild weg", not sieht("⌂")); LOG.clear(); zurueck(); pruefe("Vollbild aus", geloggt("voll false", 8)); pruefe("Leiste wieder da", sieht("⌂"))
+
+oeffne("/langsam"); time.sleep(4); bild("6-download"); tippe("⌂", True); time.sleep(12)
+d = sh("ls", "-l", f"/sdcard/Android/data/{APP}/files/Downloads"); print(d)
+pruefe("Download läuft trotz Startseite fertig", "1000000" in d); tippe("⇩", True); time.sleep(2); bild("7-downloads"); pruefe("Download als fertig gezeigt", sieht("1,0 MB")); zurueck()
+
+oeffne("/keks"); geloggt("da /keks"); time.sleep(3); tippe("⋯", True); time.sleep(1); bild("8-menue"); tippe("Alles abmelden"); time.sleep(1); tippe("Jetzt abmelden"); time.sleep(4)
+pruefe("Nach Abmelden Startseite", sieht("Suchen mit")); oeffne("/kekse"); pruefe("Abmelden löscht Logins", geloggt("kekse [] []"))
+tippe("⋯", True); time.sleep(1); tippe("Einstellungen"); time.sleep(1); bild("9-einstellungen"); zurueck()
+
+subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
+pid = sh("pidof", APP).strip(); oeffne("/zwei"); time.sleep(4)
+prozesse = [z.split() for z in sh("ps", "-A").splitlines() if re.search(r"sandboxed_process|" + re.escape(APP) + r":(isolated)?tab", z)]
+print("Seiten-Prozesse:", [p[-1] for p in prozesse]); [sh("kill", "-9", p[1]) for p in prozesse]; time.sleep(4)
+pruefe("App überlebt Absturz der Seite", bool(prozesse) and pid == sh("pidof", APP).strip()); pruefe("Nach Absturz Startseite", sieht("Suchen mit"))
+LOG.clear(); oeffne("/zwei"); pruefe("Nach Absturz lädt es wieder", geloggt("da /zwei"))
+sh("am", "start", "-a", "android.intent.action.VIEW", "-d", "http://localhost:9/", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity"); time.sleep(5); bild("10-nicht-erreichbar")
+print("Speicher:", re.findall(r"TOTAL(?: PSS:)?\s+(\d+)", sh("dumpsys", "meminfo", APP))[:1], "KB")
+sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(1); sh("input", "swipe", "500", "1200", "500", "200"); time.sleep(3); bild("11-symbol")
+
+print("\n" + (f"{len(fehler)} Fehler: " + ", ".join(fehler) if fehler else "Alles in Ordnung"))
+sys.exit(1 if fehler else 0)
