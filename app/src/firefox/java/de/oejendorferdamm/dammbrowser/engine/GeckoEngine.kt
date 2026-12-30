@@ -77,9 +77,11 @@ class GeckoEngine(a: Activity, private val e: Ereignisse) : Engine {
     override fun zoom(faktor: Float) { laufzeit.settings.setFontSizeFactor(faktor) }
     override fun vollbildAus() = sitzung.exitFullScreen()
 
-    override fun bild(fertig: (Bitmap?) -> Unit) = try {
-        view.capturePixels().accept({ b -> haupt.post { fertig(b) } }, { _ -> haupt.post { fertig(null) } })
-    } catch (_: IllegalStateException) { fertig(null) }   // noch nichts gezeichnet
+    override fun bild(fertig: (Bitmap?) -> Unit) {
+        try {
+            view.capturePixels().accept({ b -> haupt.post { fertig(b) } }, { _ -> haupt.post { fertig(null) } })
+        } catch (_: IllegalStateException) { fertig(null) }   // noch nichts gezeichnet
+    }
 
     override fun abmelden() { laufzeit.storageController.clearData(StorageController.ClearFlags.ALL) }
 
