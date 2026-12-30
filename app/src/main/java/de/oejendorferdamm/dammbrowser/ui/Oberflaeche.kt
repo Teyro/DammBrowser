@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -172,7 +174,7 @@ private fun Startseite(z: Zustand, st: Steuerung) {
     LaunchedEffect(Unit) { while (true) { jetzt = Date(); delay(10_000) } }
     var suche by remember { mutableStateOf("") }
     val kacheln = z.favSchule + z.favKlasse
-    Column(Modifier.fillMaxSize().background(Farben.Grund).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+    Column(Modifier.fillMaxSize().background(Farben.Grund).schluckt()
         .verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -351,7 +353,7 @@ private fun Abdunkeln(alpha: Float = 0.35f, beiKlick: () -> Unit) =
 private fun BoxScope.Fenster(st: Steuerung, titel: String, inhalt: @Composable ColumnScope.() -> Unit) {
     Abdunkeln { st.dialog(null) }
     Column(Modifier.align(Alignment.Center).widthIn(max = 720.dp).fillMaxWidth(0.9f).clip(RoundedCornerShape(24.dp)).background(Farben.Karte)
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.verticalScroll(rememberScrollState()).padding(28.dp),
+        .schluckt().verticalScroll(rememberScrollState()).padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(titel, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Farben.Text)
         inhalt()
@@ -455,3 +457,6 @@ private fun BoxScope.Meldung(z: Zustand) {
     Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Farben.Karte,
         modifier = Modifier.align(Alignment.BottomCenter).padding(28.dp).clip(CircleShape).background(Farben.Text).padding(horizontal = 24.dp, vertical = 12.dp))
 }
+
+/** Hält Tipper von dem ab, was darunter liegt – ohne wie clickable alles darin zu einem einzigen Knopf zusammenzufassen. */
+private fun Modifier.schluckt() = pointerInput(Unit) { detectTapGestures { } }
