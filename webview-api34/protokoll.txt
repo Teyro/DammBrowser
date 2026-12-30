@@ -1,6 +1,6 @@
 8765
-Startzeit: ['2578'] ms
-FEHLER  Startseite
+Startzeit: ['2633'] ms
+OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
    Seite: da /eins
@@ -11,7 +11,7 @@ FEHLER  Zurück zur vorigen Seite
 FEHLER  Zurück zur Startseite
 OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
-FEHLER  Neue Seite kennt die alte nicht mehr
+OK      Neue Seite kennt die alte nicht mehr
    Seite: da /frage
    Seite: antwort true
 OK      Rückfrage (confirm)
@@ -27,12 +27,12 @@ FEHLER  Leiste wieder da
    Seite: voll false
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:49 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:50 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
-FEHLER  Nach Abmelden Startseite
+OK      Nach Abmelden Startseite
    Seite: kekse [] []
    Seite: da /kekse
 OK      Abmelden löscht Logins
@@ -42,9 +42,9 @@ restarting adbd as root
 ['de.oejendorferdamm.dammbrowser.webview']
 Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2']
 OK      App überlebt Absturz der Seite
-FEHLER  Nach Absturz Startseite
+OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['72045'] KB
+Speicher: ['72104'] KB
 
-9 Fehler: Startseite, Zurück zur vorigen Seite, Zurück zur Startseite, Neue Seite kennt die alte nicht mehr, Auswahlliste, Vollbild aus, Leiste wieder da, Nach Abmelden Startseite, Nach Absturz Startseite
+5 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite, Auswahlliste, Vollbild aus, Leiste wieder da
