@@ -1,13 +1,17 @@
-Startzeit: ['746'] ms
-FEHLER  Startseite
+Startzeit: ['930'] ms
+OK      Startseite
+OK      Leiste sichtbar
+OK      Tastatur bleibt zu
    Seite: da /eins
 OK      Seite über http lädt
    Seite: da /zwei
 OK      Link folgt
 FEHLER  Zurück zur vorigen Seite
+   Seite: da /eins
 FEHLER  Zurück zur Startseite
-OK      Seite läuft auf der Startseite nicht weiter
+FEHLER  Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
+   Seite: da /eins
 FEHLER  Neue Seite kennt die alte nicht mehr
    Seite: da /frage
    Seite: antwort true
@@ -19,26 +23,27 @@ OK      Auswahlliste
    Seite: voll true
 OK      Vollbild an
 OK      Leiste im Vollbild weg
+FEHLER  Vollbild aus
+FEHLER  Leiste wieder da
    Seite: voll false
-OK      Vollbild aus
-OK      Leiste wieder da
 total 980
--rw-rw---- 1 u0_a77 sdcard_rw 1000000 2026-12-30 23:38 100_ Blatt.bin
+-rw-rw---- 1 u0_a77 sdcard_rw 1000000 2026-12-30 23:50 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
-FEHLER  Nach Abmelden Startseite
+OK      Nach Abmelden Startseite
    Seite: kekse [] []
    Seite: da /kekse
 OK      Abmelden löscht Logins
 restarting adbd as root
    Seite: da /zwei
-Seiten-Prozesse: []
-FEHLER  App überlebt Absturz der Seite
-FEHLER  Nach Absturz Startseite
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_1', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_30', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_24']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_1', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_30', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_24']
+OK      App überlebt Absturz der Seite
+OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['216976'] KB
+Speicher: ['215993'] KB
 
-7 Fehler: Startseite, Zurück zur vorigen Seite, Zurück zur Startseite, Neue Seite kennt die alte nicht mehr, Nach Abmelden Startseite, App überlebt Absturz der Seite, Nach Absturz Startseite
+6 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite, Seite läuft auf der Startseite nicht weiter, Neue Seite kennt die alte nicht mehr, Vollbild aus, Leiste wieder da
