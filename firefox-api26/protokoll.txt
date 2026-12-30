@@ -1,0 +1,44 @@
+Startzeit: ['746'] ms
+FEHLER  Startseite
+   Seite: da /eins
+OK      Seite über http lädt
+   Seite: da /zwei
+OK      Link folgt
+FEHLER  Zurück zur vorigen Seite
+FEHLER  Zurück zur Startseite
+OK      Seite läuft auf der Startseite nicht weiter
+   Seite: da /zwei
+FEHLER  Neue Seite kennt die alte nicht mehr
+   Seite: da /frage
+   Seite: antwort true
+OK      Rückfrage (confirm)
+   Seite: da /liste
+   Seite: wahl Zwei
+OK      Auswahlliste
+   Seite: da /voll
+   Seite: voll true
+OK      Vollbild an
+OK      Leiste im Vollbild weg
+   Seite: voll false
+OK      Vollbild aus
+OK      Leiste wieder da
+total 980
+-rw-rw---- 1 u0_a77 sdcard_rw 1000000 2026-12-30 23:38 100_ Blatt.bin
+
+OK      Download läuft trotz Startseite fertig
+OK      Download als fertig gezeigt
+   Seite: da /keks
+FEHLER  Nach Abmelden Startseite
+   Seite: kekse [] []
+   Seite: da /kekse
+OK      Abmelden löscht Logins
+restarting adbd as root
+   Seite: da /zwei
+Seiten-Prozesse: []
+FEHLER  App überlebt Absturz der Seite
+FEHLER  Nach Absturz Startseite
+   Seite: da /zwei
+OK      Nach Absturz lädt es wieder
+Speicher: ['216976'] KB
+
+7 Fehler: Startseite, Zurück zur vorigen Seite, Zurück zur Startseite, Neue Seite kennt die alte nicht mehr, Nach Abmelden Startseite, App überlebt Absturz der Seite, Nach Absturz Startseite

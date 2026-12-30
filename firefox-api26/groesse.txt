@@ -1,0 +1,3 @@
+90.3 MB app/build/outputs/apk/firefox/pruefung/app-firefox-arm64-v8a-pruefung.apk
+87.5 MB app/build/outputs/apk/firefox/pruefung/app-firefox-armeabi-v7a-pruefung.apk
+95.1 MB app/build/outputs/apk/firefox/pruefung/app-firefox-x86_64-pruefung.apk
