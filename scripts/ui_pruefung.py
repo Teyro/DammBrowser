@@ -13,10 +13,10 @@ function log(x){{fetch('/log?'+encodeURIComponent(x))}}
 addEventListener('pageshow',()=>log('da '+location.pathname));{js}</script>"""
 FLAECHE = '<div style="position:fixed;inset:0;background:#cde;display:flex;align-items:center;justify-content:center" onclick="{0}">{1}</div>'
 SEITEN = {
-    "/eins": ("Eins", "<h1>Eins</h1>", "if(!sessionStorage.x){sessionStorage.x=1;setTimeout(()=>location='/zwei',1500)}setInterval(()=>fetch('/puls'),300)"),
+    "/eins": ("Eins", FLAECHE.format("location='/zwei'", "Eins"), "setInterval(()=>fetch('/puls'),300)"),
     "/zwei": ("Zwei", "<h1>Zwei</h1>", "setInterval(()=>fetch('/puls'),300)"),
     "/frage": ("Frage", FLAECHE.format("log('antwort '+confirm('Wirklich?'))", "Tippen"), ""),
-    "/liste": ("Liste", '<select id=s style="position:fixed;inset:0;width:100%;height:100%;font-size:40px" onchange="log(\'wahl \'+s.value)"><option>Eins<optgroup label=Gruppe><option>Zwei<option>Drei</optgroup></select>', ""),
+    "/liste": ("Liste", '<select id=s style="position:fixed;left:20%;top:50%;width:60%;height:20%;font-size:40px" onchange="log(\'wahl \'+s.value)"><option>Eins<optgroup label=Gruppe><option>Zwei<option>Drei</optgroup></select>', ""),
     "/voll": ("Voll", FLAECHE.format("document.documentElement.requestFullscreen()", "Vollbild"), "document.addEventListener('fullscreenchange',()=>log('voll '+!!document.fullscreenElement))"),
     "/keks": ("Keks", "<h1>Keks</h1>", "document.cookie='login=kim;max-age=99999';localStorage.login='kim';setInterval(()=>{document.cookie='login=kim;max-age=99999'},100)"),
     "/kekse": ("Kekse", "<h1>Kekse</h1>", "log('kekse ['+document.cookie+'] ['+(localStorage.login||'')+']')"),
@@ -53,7 +53,7 @@ def bild(n):
     with open(f"ergebnis/{n}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def knoten():
     for _ in range(4):
-        sh("uiautomator", "dump", "/sdcard/ui.xml"); x = sh("cat", "/sdcard/ui.xml")
+        sh("rm", "-f", "/sdcard/ui.xml"); sh("uiautomator", "dump", "/sdcard/ui.xml"); x = sh("cat", "/sdcard/ui.xml")
         try: return [(n.get("text") or "", n.get("bounds")) for n in ET.fromstring(x).iter("node")]
         except ET.ParseError: time.sleep(1)
     return []
@@ -87,9 +87,9 @@ subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"], check=True)
 
 start = sh("am", "start", "-W", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
 print("Startzeit:", re.findall(r"TotalTime: (\d+)", start), "ms", flush=True)
-time.sleep(6); pruefe("Startseite", sieht("Suchen mit")); bild("1-start")
+time.sleep(6); bild("1-start"); pruefe("Startseite", sieht("Suchen mit")); pruefe("Leiste sichtbar", sieht("⌂")); pruefe("Tastatur bleibt zu", "mInputShown=true" not in sh("dumpsys", "input_method"))
 
-oeffne("/eins"); pruefe("Seite über http lädt", geloggt("da /eins", 60)); pruefe("Link folgt", geloggt("da /zwei"))
+oeffne("/eins"); pruefe("Seite über http lädt", geloggt("da /eins", 60)); time.sleep(2); mitte(); pruefe("Link folgt", geloggt("da /zwei"))
 time.sleep(2); bild("2-seite"); LOG.clear()
 zurueck(); pruefe("Zurück zur vorigen Seite", geloggt("da /eins"))
 zurueck(); pruefe("Zurück zur Startseite", sieht("Suchen mit"))
@@ -111,8 +111,8 @@ tippe("⋯", True); time.sleep(1); tippe("Einstellungen"); time.sleep(1); bild("
 
 subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
 pid = sh("pidof", APP).strip(); oeffne("/zwei"); time.sleep(4)
-prozesse = [z.split() for z in sh("ps", "-A").splitlines() if re.search(r"sandboxed_process|" + re.escape(APP) + r":(isolated)?tab", z)]
-print("Seiten-Prozesse:", [p[-1] for p in prozesse]); [sh("kill", "-9", p[1]) for p in prozesse]; time.sleep(4)
+prozesse = [z.split() for z in (sh("ps", "-A") or sh("ps")).splitlines() if re.search(r"sandboxed_process|" + re.escape(APP) + r":.*(tab|content|isolated)", z, re.I)]
+print([z.split()[-1] for z in sh("ps", "-A").splitlines() if "dammbrowser" in z]); print("Seiten-Prozesse:", [p[-1] for p in prozesse]); [sh("kill", "-9", p[1]) for p in prozesse]; time.sleep(4)
 pruefe("App überlebt Absturz der Seite", bool(prozesse) and pid == sh("pidof", APP).strip()); pruefe("Nach Absturz Startseite", sieht("Suchen mit"))
 LOG.clear(); oeffne("/zwei"); pruefe("Nach Absturz lädt es wieder", geloggt("da /zwei"))
 sh("am", "start", "-a", "android.intent.action.VIEW", "-d", "http://localhost:9/", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity"); time.sleep(5); bild("10-nicht-erreichbar")

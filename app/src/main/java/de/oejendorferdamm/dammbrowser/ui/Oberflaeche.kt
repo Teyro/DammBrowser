@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -85,7 +87,8 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
             else -> st.zurueck()
         }
     }
-    Column(Modifier.fillMaxSize().background(Farben.Grund)) {
+    // focusable: fängt den Fokus ab, den Android beim Start und beim Wechsel der Engine vergibt – sonst bekäme ihn das Adressfeld samt Tastatur
+    Column(Modifier.fillMaxSize().background(Farben.Grund).focusable()) {
         if (!z.vollbild) Leiste(z, st)
         if (!z.vollbild) Box(Modifier.fillMaxWidth().height(3.dp)) {
             if (!z.aufStart && z.fortschritt in 0..99)
@@ -111,7 +114,7 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
 
 @Composable
 private fun Eingebettet(v: android.view.View) = key(v) {
-    AndroidView(factory = { (v.parent as? android.view.ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize())
+    AndroidView(factory = { (v.parent as? android.view.ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize().clipToBounds())   // ohne clip malt die WebView über die Leiste
 }
 
 // ---------------------------------------------------------------- Leiste
