@@ -1,6 +1,6 @@
 8765
-Startzeit: ['2730'] ms
-FEHLER  Startseite
+Startzeit: ['2388'] ms
+OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
    Seite: da /eins
@@ -28,24 +28,24 @@ FEHLER  Vollbild aus
 FEHLER  Leiste wieder da
    Seite: voll false
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:50 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:51 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
-FEHLER  Nach Abmelden Startseite
+OK      Nach Abmelden Startseite
    Seite: kekse [] []
    Seite: da /kekse
 OK      Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_30', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_20']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_30', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_20']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
 OK      App überlebt Absturz der Seite
-FEHLER  Nach Absturz Startseite
+OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['232828'] KB
+Speicher: ['236837'] KB
 
-9 Fehler: Startseite, Zurück zur vorigen Seite, Zurück zur Startseite, Seite läuft auf der Startseite nicht weiter, Neue Seite kennt die alte nicht mehr, Vollbild aus, Leiste wieder da, Nach Abmelden Startseite, Nach Absturz Startseite
+6 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite, Seite läuft auf der Startseite nicht weiter, Neue Seite kennt die alte nicht mehr, Vollbild aus, Leiste wieder da
