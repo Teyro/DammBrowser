@@ -1,4 +1,4 @@
-Startzeit: ['997'] ms
+Startzeit: ['1197'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -27,7 +27,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 980
--rw-rw---- 1 u0_a77 sdcard_rw 1000000 2026-12-31 09:57 100_ Blatt.bin
+-rw-rw---- 1 u0_a77 sdcard_rw 1000000 2026-12-31 10:15 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -36,14 +36,13 @@ OK      Nach Abmelden Startseite
    Seite: kekse [] []
    Seite: da /kekse
 OK      Abmelden löscht Logins
-restarting adbd as root
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_8', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_23']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_8', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_23']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_18', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_16', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_18', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_16', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['222012'] KB
+Speicher: ['212009'] KB
 
 Alles in Ordnung
