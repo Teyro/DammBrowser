@@ -21,11 +21,18 @@ Beide lassen sich nebeneinander installieren; Verlauf, Logins und Einstellungen 
 - **Alles abmelden** – von Hand oder automatisch nach 10/20 min Ruhe: Cookies, Logins, Verlauf weg.
 - Nextcloud-Zugang und Klasse kommen automatisch aus **DammTable** (gleicher Signaturschlüssel nötig).
 
+## Installieren über F-Droid
+
+Beide Varianten gibt es im eigenen F-Droid-Repo – mit automatischen Updates:
+**https://teyro.github.io/damm-fdroid/** (Anleitung und QR-Code).
+
+Symbole: Biber = FF, Eisvogel = WebView (eigene Zeichnungen).
+
 ## Bauen
 
 Braucht JDK 21. `./gradlew assembleFirefoxDebug` bzw. `assembleWebviewDebug`. Gemeinsamer Code in `app/src/main`,
 die Engines in `app/src/firefox` und `app/src/webview`.
-Release: Push auf `main` baut und veröffentlicht alle APKs. Version = Datum (`26.12.30`).
+Release: Push auf `main` baut und veröffentlicht alle APKs. Version = Datum (`26.12.31`).
 Push auf `pruefung` testet beide Varianten im Emulator (`scripts/ui_pruefung.py`), Ergebnis im Zweig `pruefung-ergebnis`.
 
 Lizenz: GPL v3. GeckoView: MPL 2.0.
