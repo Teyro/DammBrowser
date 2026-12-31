@@ -1,5 +1,5 @@
 8765
-Startzeit: ['2103'] ms
+Startzeit: ['3870'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
@@ -29,7 +29,7 @@ OK      Vollbild aus
 OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 00:00 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 09:29 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -47,6 +47,6 @@ OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['76368'] KB
+Speicher: ['84758'] KB
 
 Alles in Ordnung
