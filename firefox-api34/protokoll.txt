@@ -1,5 +1,5 @@
 8765
-Startzeit: ['2388'] ms
+Startzeit: ['3733'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
@@ -7,13 +7,12 @@ OK      Tastatur bleibt zu
 OK      Seite über http lädt
    Seite: da /zwei
 OK      Link folgt
-FEHLER  Zurück zur vorigen Seite
    Seite: da /eins
-FEHLER  Zurück zur Startseite
-FEHLER  Seite läuft auf der Startseite nicht weiter
+OK      Zurück zur vorigen Seite
+OK      Zurück zur Startseite
+OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
-   Seite: da /eins
-FEHLER  Neue Seite kennt die alte nicht mehr
+OK      Neue Seite kennt die alte nicht mehr
    Seite: da /frage
    Seite: antwort true
 OK      Rückfrage (confirm)
@@ -24,11 +23,11 @@ OK      Auswahlliste
    Seite: voll true
 OK      Vollbild an
 OK      Leiste im Vollbild weg
-FEHLER  Vollbild aus
-FEHLER  Leiste wieder da
    Seite: voll false
+OK      Vollbild aus
+OK      Leiste wieder da
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:51 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 00:01 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -40,12 +39,12 @@ OK      Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_32', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_37', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_35', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_12']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_37', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_35', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_12']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['236837'] KB
+Speicher: ['222001'] KB
 
-6 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite, Seite läuft auf der Startseite nicht weiter, Neue Seite kennt die alte nicht mehr, Vollbild aus, Leiste wieder da
+Alles in Ordnung
