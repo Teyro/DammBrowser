@@ -1,0 +1,58 @@
+8765
+   Seite: da /liste
+0 FEHLT [] Bildgröße 73548
+   Seite: da /liste
+1 FEHLT [] Bildgröße 89932
+   Seite: da /liste
+2 FEHLT [] Bildgröße 89968
+   Seite: da /liste
+3 FEHLT [] Bildgröße 2646870
+   Seite: da /liste
+   Seite: wahl Zwei
+4 OK ['wahl Zwei'] Bildgröße 92375
+   Seite: da /liste
+   Seite: wahl Zwei
+5 OK ['wahl Zwei'] Bildgröße 92855
+   Seite: da /liste
+6 FEHLT [] Bildgröße 90827
+   Seite: da /liste
+7 FEHLT [] Bildgröße 90827
+   Seite: da /liste
+8 FEHLT [] Bildgröße 90447
+   Seite: da /liste
+9 FEHLT [] Bildgröße 90905
+   Seite: da /liste
+   Seite: wahl Zwei
+10 OK ['wahl Zwei'] Bildgröße 92958
+   Seite: da /liste
+11 FEHLT [] Bildgröße 90935
+   Seite: da /liste
+12 FEHLT [] Bildgröße 90935
+   Seite: da /liste
+13 FEHLT [] Bildgröße 90627
+   Seite: da /liste
+14 FEHLT [] Bildgröße 90627
+   Seite: da /liste
+15 FEHLT [] Bildgröße 90627
+   Seite: da /liste
+   Seite: wahl Zwei
+16 OK ['wahl Zwei'] Bildgröße 92655
+   Seite: da /liste
+17 FEHLT [] Bildgröße 90627
+   Seite: da /liste
+18 FEHLT [] Bildgröße 90982
+   Seite: da /liste
+19 FEHLT [] Bildgröße 91016
+   Seite: da /liste
+   Seite: wahl Zwei
+20 OK ['wahl Zwei'] Bildgröße 93046
+   Seite: da /liste
+   Seite: wahl Zwei
+21 OK ['wahl Zwei'] Bildgröße 93007
+   Seite: da /liste
+22 FEHLT [] Bildgröße 90982
+   Seite: da /liste
+23 FEHLT [] Bildgröße 90314
+   Seite: da /liste
+24 FEHLT [] Bildgröße 90314
+dump: 6/25
