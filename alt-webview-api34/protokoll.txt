@@ -1,0 +1,54 @@
+8765
+Startzeit: ['2152'] ms
+OK      Startseite
+OK      Leiste sichtbar
+   Schriftdienst: ['-> 3269:de.oejendorferdamm.dammbrowser.webview/u0a192 s0/0 u1/1 +11s324ms']
+FEHLER  Hängt nicht am Google-Schriftdienst
+OK      Tastatur bleibt zu
+   Seite: da /eins
+OK      Seite über http lädt
+   Seite: da /zwei
+OK      Link folgt
+   Seite: da /eins
+OK      Zurück zur vorigen Seite
+OK      Zurück zur Startseite
+OK      Seite läuft auf der Startseite nicht weiter
+   Seite: da /zwei
+OK      Neue Seite kennt die alte nicht mehr
+   Seite: da /frage
+   nicht gefunden: OK
+FEHLER  Rückfrage (confirm)
+   Seite: da /liste
+   nicht gefunden: Zwei
+   Seite: wahl Zwei
+OK      Auswahlliste
+   Seite: da /voll
+   Seite: voll true
+OK      Vollbild an
+OK      Leiste im Vollbild weg
+   Seite: voll false
+OK      Vollbild aus
+OK      Leiste wieder da
+   abgebrochen: /langsam
+total 984
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 09:56 100% Blatt.bin
+
+OK      Download läuft trotz Startseite fertig
+OK      Download als fertig gezeigt
+   Seite: da /keks
+OK      Nach Abmelden Startseite
+   Seite: kekse [] []
+   Seite: da /kekse
+OK      Abmelden löscht Logins
+restarting adbd as root
+8765
+   Seite: da /zwei
+['de.oejendorferdamm.dammbrowser.webview']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1']
+OK      App überlebt Absturz der Seite
+OK      Nach Absturz Startseite
+   Seite: da /zwei
+OK      Nach Absturz lädt es wieder
+Speicher: ['74723'] KB
+
+2 Fehler: Hängt nicht am Google-Schriftdienst, Rückfrage (confirm)
