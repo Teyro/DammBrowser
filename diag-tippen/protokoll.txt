@@ -1,0 +1,76 @@
+8765
+   Seite: da /liste
+   Seite: wahl Zwei
+0 OK ['wahl Zwei'] Bildgröße 65539
+   Seite: da /liste
+   Seite: wahl Zwei
+1 OK ['wahl Zwei'] Bildgröße 82974
+   Seite: da /liste
+   Seite: wahl Zwei
+2 OK ['wahl Zwei'] Bildgröße 82974
+   Seite: da /liste
+   Seite: wahl Zwei
+3 OK ['wahl Zwei'] Bildgröße 82974
+   Seite: da /liste
+   Seite: wahl Zwei
+4 OK ['wahl Zwei'] Bildgröße 82974
+   Seite: da /liste
+   Seite: wahl Zwei
+5 OK ['wahl Zwei'] Bildgröße 82288
+   Seite: da /liste
+   Seite: wahl Zwei
+6 OK ['wahl Zwei'] Bildgröße 82288
+   Seite: da /liste
+   Seite: wahl Zwei
+7 OK ['wahl Zwei'] Bildgröße 82323
+   Seite: da /liste
+   Seite: wahl Zwei
+8 OK ['wahl Zwei'] Bildgröße 82323
+   Seite: da /liste
+   Seite: wahl Zwei
+9 OK ['wahl Zwei'] Bildgröße 82323
+   Seite: da /liste
+10 FEHLT [] Bildgröße 110927
+   Seite: da /liste
+   Seite: wahl Zwei
+11 OK ['wahl Zwei'] Bildgröße 82288
+   Seite: da /liste
+   Seite: wahl Zwei
+12 OK ['wahl Zwei'] Bildgröße 82288
+   Seite: da /liste
+   Seite: wahl Zwei
+13 OK ['wahl Zwei'] Bildgröße 82288
+   Seite: da /liste
+   Seite: wahl Zwei
+14 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+15 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+16 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+17 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+18 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+19 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+20 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+21 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+22 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+23 OK ['wahl Zwei'] Bildgröße 82857
+   Seite: da /liste
+   Seite: wahl Zwei
+24 OK ['wahl Zwei'] Bildgröße 82857
+tippen: 24/25
