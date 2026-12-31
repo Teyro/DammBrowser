@@ -67,10 +67,18 @@ def tippe(text, exakt=False):
         if (t == text if exakt else text.lower() in t.lower()):
             x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", b)); sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)); return True
     print("   nicht gefunden:", text); return False
-def mitte():
+def schriftdienst():
+    """Hält die App den Google-Schriftdienst fest? Dann beendet Android sie bei dessen Neustart mit."""
+    drin, da = False, []
+    for z in sh("dumpsys", "activity", "providers").splitlines():
+        if "ContentProviderRecord{" in z and z.strip().startswith("*"): drin = "FontsProvider" in z
+        elif drin and APP + "/" in z: da.append(z.strip())
+    if da: print("   Schriftdienst:", da)
+    return bool(da)
+def mitte(x=.5, y=.6):
     b, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm", "size"))[-1])
     if sh("dumpsys", "window").find("mCurrentRotation=ROTATION_90") >= 0 or "mRotation=1" in sh("dumpsys", "window"): b, h = h, b
-    sh("input", "tap", str(b // 2), str(h * 6 // 10))
+    sh("input", "tap", str(int(b * x)), str(int(h * y)))
 def oeffne(p): sh("am", "start", "-a", "android.intent.action.VIEW", "-d", WEB + p, "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
 def warte(was, sek=25):
     ende = time.time() + sek
@@ -91,7 +99,7 @@ subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"], check=True)
 
 start = sh("am", "start", "-W", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity")
 print("Startzeit:", re.findall(r"TotalTime: (\d+)", start), "ms", flush=True)
-time.sleep(6); bild("1-start"); pruefe("Startseite", startseite()); pruefe("Leiste sichtbar", sieht("⌂")); pruefe("Tastatur bleibt zu", "mInputShown=true" not in sh("dumpsys", "input_method"))
+time.sleep(6); bild("1-start"); pruefe("Startseite", startseite()); pruefe("Leiste sichtbar", sieht("⌂")); pruefe("Hängt nicht am Google-Schriftdienst", not schriftdienst()); pruefe("Tastatur bleibt zu", "mInputShown=true" not in sh("dumpsys", "input_method"))
 
 oeffne("/eins"); pruefe("Seite über http lädt", geloggt("da /eins", 60)); time.sleep(2); mitte(); pruefe("Link folgt", geloggt("da /zwei"))
 time.sleep(2); bild("2-seite"); LOG.clear()
@@ -101,7 +109,7 @@ time.sleep(2); PULSE.clear(); time.sleep(3); pruefe("Seite läuft auf der Starts
 LOG.clear(); oeffne("/zwei"); geloggt("da /zwei"); time.sleep(1); zurueck(); pruefe("Neue Seite kennt die alte nicht mehr", startseite())
 
 oeffne("/frage"); geloggt("da /frage"); time.sleep(2); mitte(); time.sleep(2); bild("3-frage"); tippe("OK", True); pruefe("Rückfrage (confirm)", geloggt("antwort true", 8))
-oeffne("/liste"); geloggt("da /liste"); time.sleep(2); mitte(); time.sleep(2); bild("4-liste"); tippe("Zwei", True) or [sh("input", "keyevent", k) for k in ("DPAD_DOWN", "ENTER")]; pruefe("Auswahlliste", geloggt("wahl Zwei", 8))
+oeffne("/liste"); geloggt("da /liste"); time.sleep(2); mitte(); time.sleep(2); bild("4-liste"); tippe("Zwei", True) or mitte(.25, .423); pruefe("Auswahlliste", geloggt("wahl Zwei", 8))
 oeffne("/voll"); geloggt("da /voll"); time.sleep(2); mitte(); pruefe("Vollbild an", geloggt("voll true", 8)); time.sleep(2); bild("5-vollbild")
 pruefe("Leiste im Vollbild weg", not sieht("⌂")); LOG.clear(); zurueck(); pruefe("Vollbild aus", geloggt("voll false", 8)); pruefe("Leiste wieder da", sieht("⌂"))
 
