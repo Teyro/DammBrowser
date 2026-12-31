@@ -1,7 +1,8 @@
 8765
-Startzeit: ['1922'] ms
+Startzeit: ['1646'] ms
 OK      Startseite
 OK      Leiste sichtbar
+OK      Hängt nicht am Google-Schriftdienst
 OK      Tastatur bleibt zu
    Seite: da /eins
 OK      Seite über http lädt
@@ -27,7 +28,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 09:35 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 09:56 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -39,12 +40,12 @@ OK      Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_39', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_39', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_4', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_1']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_4', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_1']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['239000'] KB
+Speicher: ['208278'] KB
 
 Alles in Ordnung
