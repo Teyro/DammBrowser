@@ -26,7 +26,7 @@ Beide lassen sich nebeneinander installieren; Verlauf, Logins und Einstellungen 
 Beide Varianten gibt es im eigenen F-Droid-Repo – mit automatischen Updates:
 **https://teyro.github.io/damm-fdroid/** (Anleitung und QR-Code).
 
-Symbole: Biber = FF, Eisvogel = WebView (eigene Zeichnungen).
+Symbol: Biber (eigene Zeichnung) – mit kleiner Flamme = FF, mit kleiner Weltkugel = WebView.
 
 ## Bauen
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Biber: baut den Damm (eigene Zeichnung) -->
+<!-- Biber mit Flamme (eigene Zeichnung) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#FF6B3A22" android:pathData="M26.7,37a6.8,6.8 0,1 0,13.6 0a6.8,6.8 0,1 0,-13.6 0z" />
@@ -27,4 +27,15 @@
     <path android:fillColor="#FFFFFFFF" android:pathData="M67,45.4a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0z" />
     <path android:fillColor="#FF2FA8E0" android:pathData="M0,82C9,77 18,77 27,82C36,87 45,87 54,82C63,77 72,77 81,82C90,87 99,87 108,82L108,108L0,108Z" />
     <path android:fillColor="#FF1B86C6" android:pathData="M0,88C9,83 18,83 27,88C36,93 45,93 54,88C63,83 72,83 81,88C90,93 99,93 108,88L108,108L0,108Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M61.6,72a10.4,10.4 0,1 0,20.8 0a10.4,10.4 0,1 0,-20.8 0z" />
+    <path android:fillColor="#FF4A2A7A" android:pathData="M63.2,72a8.8,8.8 0,1 0,17.6 0a8.8,8.8 0,1 0,-17.6 0z" />
+    <path android:pathData="M72.6,64.6C73.2,67.6 77.4,69.6 77.4,74C77.4,77.2 75,79.2 72,79.2C69,79.2 66.6,77.2 66.6,74C66.6,71.8 67.8,70.4 68.8,69.2C69.2,70.4 69.8,71 70.6,71.2C70.4,68.8 71,66.4 72.6,64.6Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="72" android:startY="64" android:endX="72" android:endY="79">
+                <item android:offset="0" android:color="#FFFF6A2B" />
+                <item android:offset="1" android:color="#FFFFB02E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFE27A" android:pathData="M72.2,72.6C72.8,74 74.6,74.6 74.6,76.4C74.6,78 73.4,79.2 72,79.2C70.6,79.2 69.4,78 69.4,76.4C69.4,74.8 71.4,74.4 72.2,72.6Z" />
 </vector>
