@@ -1,5 +1,5 @@
 8765
-Startzeit: ['3633'] ms
+Startzeit: ['1922'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
@@ -22,3 +22,29 @@ OK      Auswahlliste
    Seite: da /voll
    Seite: voll true
 OK      Vollbild an
+OK      Leiste im Vollbild weg
+   Seite: voll false
+OK      Vollbild aus
+OK      Leiste wieder da
+total 984
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 09:35 100_ Blatt.bin
+
+OK      Download läuft trotz Startseite fertig
+OK      Download als fertig gezeigt
+   Seite: da /keks
+OK      Nach Abmelden Startseite
+   Seite: kekse [] []
+   Seite: da /kekse
+OK      Abmelden löscht Logins
+restarting adbd as root
+8765
+   Seite: da /zwei
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_39', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_39', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21']
+OK      App überlebt Absturz der Seite
+OK      Nach Absturz Startseite
+   Seite: da /zwei
+OK      Nach Absturz lädt es wieder
+Speicher: ['239000'] KB
+
+Alles in Ordnung
