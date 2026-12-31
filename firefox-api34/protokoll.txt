@@ -1,0 +1,24 @@
+8765
+Startzeit: ['3633'] ms
+OK      Startseite
+OK      Leiste sichtbar
+OK      Tastatur bleibt zu
+   Seite: da /eins
+OK      Seite über http lädt
+   Seite: da /zwei
+OK      Link folgt
+   Seite: da /eins
+OK      Zurück zur vorigen Seite
+OK      Zurück zur Startseite
+OK      Seite läuft auf der Startseite nicht weiter
+   Seite: da /zwei
+OK      Neue Seite kennt die alte nicht mehr
+   Seite: da /frage
+   Seite: antwort true
+OK      Rückfrage (confirm)
+   Seite: da /liste
+   Seite: wahl Zwei
+OK      Auswahlliste
+   Seite: da /voll
+   Seite: voll true
+OK      Vollbild an
