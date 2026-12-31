@@ -1,5 +1,5 @@
 8765
-Startzeit: ['2633'] ms
+Startzeit: ['2103'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Tastatur bleibt zu
@@ -7,8 +7,9 @@ OK      Tastatur bleibt zu
 OK      Seite über http lädt
    Seite: da /zwei
 OK      Link folgt
-FEHLER  Zurück zur vorigen Seite
-FEHLER  Zurück zur Startseite
+   Seite: da /eins
+OK      Zurück zur vorigen Seite
+OK      Zurück zur Startseite
 OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
 OK      Neue Seite kennt die alte nicht mehr
@@ -17,17 +18,18 @@ OK      Neue Seite kennt die alte nicht mehr
 OK      Rückfrage (confirm)
    Seite: da /liste
    nicht gefunden: Zwei
-FEHLER  Auswahlliste
+   Seite: wahl Zwei
+OK      Auswahlliste
    Seite: da /voll
    Seite: voll true
 OK      Vollbild an
 OK      Leiste im Vollbild weg
-FEHLER  Vollbild aus
-FEHLER  Leiste wieder da
    Seite: voll false
+OK      Vollbild aus
+OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-30 23:50 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2026-12-31 00:00 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -40,11 +42,11 @@ restarting adbd as root
 8765
    Seite: da /zwei
 ['de.oejendorferdamm.dammbrowser.webview']
-Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['72104'] KB
+Speicher: ['76368'] KB
 
-5 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite, Auswahlliste, Vollbild aus, Leiste wieder da
+Alles in Ordnung
