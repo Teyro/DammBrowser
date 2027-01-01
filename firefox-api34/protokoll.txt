@@ -1,5 +1,5 @@
 8765
-Startzeit: ['1611'] ms
+Startzeit: ['2428'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -40,12 +40,12 @@ OK      Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_4', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_4', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_21', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_10']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['237341'] KB
+Speicher: ['251262'] KB
 
 Alles in Ordnung
