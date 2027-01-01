@@ -1,62 +1,78 @@
 8765
-Startzeit: ['2373'] ms
-OK      Startseite
-OK      Leiste sichtbar
+Startzeit: ['2317'] ms
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Startseite
+FEHLER  Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
 OK      Tastatur bleibt zu
    Seite: da /eins
 OK      Seite über http lädt
+FEHLER  Link folgt
+FEHLER  Zurück zur vorigen Seite
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Zurück zur Startseite
+FEHLER  Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
-OK      Link folgt
-   Seite: da /eins
-OK      Zurück zur vorigen Seite
-OK      Zurück zur Startseite
-OK      Seite läuft auf der Startseite nicht weiter
-   Seite: da /zwei
-OK      Neue Seite kennt die alte nicht mehr
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Neue Seite kennt die alte nicht mehr
    Seite: da /frage
-   Seite: antwort true
-OK      Rückfrage (confirm)
+   nicht gefunden: OK
+FEHLER  Rückfrage (confirm)
    Seite: da /liste
-   Seite: wahl Zwei
-OK      Auswahlliste
+   nicht gefunden: Zwei
+FEHLER  Auswahlliste
    Seite: da /voll
-   Seite: voll true
-OK      Vollbild an
+FEHLER  Vollbild an
 OK      Leiste im Vollbild weg
-   Seite: voll false
-OK      Vollbild aus
-OK      Leiste wieder da
+FEHLER  Vollbild aus
+FEHLER  Leiste wieder da
+   nicht gefunden: ⌂
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 22:55 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 23:09 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
-OK      Download als fertig gezeigt
+   nicht gefunden: ⇩
+FEHLER  Download als fertig gezeigt
    Seite: da /keks
-OK      Nach Abmelden Startseite
-   Seite: kekse [] []
+   nicht gefunden: ⋯
+   nicht gefunden: Alles abmelden
+   nicht gefunden: Jetzt abmelden
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Nach Abmelden Startseite
+   Seite: kekse [login=kim] [kim]
    Seite: da /kekse
-OK      Abmelden löscht Logins
-OK      Startseite kommt vom Haus
+FEHLER  Abmelden löscht Logins
+   nicht gefunden: ⋯
+   nicht gefunden: Einstellungen
+   nicht gefunden: ⌂
+FEHLER  Startseite kommt vom Haus
 OK      Andere Stufe im selben Haus bleibt getrennt
    Seite: da /zwei
-OK      Favorit landet beim Haus
-OK      Verlauf landet beim Haus
+   nicht gefunden: ☆
+FEHLER  Favorit landet beim Haus
+FEHLER  Verlauf landet beim Haus
 OK      Verlauf ohne Anhängsel
 OK      Vom Haus gesperrte Seite bleibt zu
+   nicht gefunden: ⋯
+   nicht gefunden: Favoriten & Verlauf
+   nicht gefunden: Verlauf
 OK      Eigener Verlauf ohne die anderen
-OK      Haus-Verlauf zeigt Seite und Klasse
+   nicht gefunden: Ganzes Haus
+FEHLER  Haus-Verlauf zeigt Seite und Klasse
 OK      Gesperrtes fehlt im Haus-Verlauf
-OK      Suche im Haus-Verlauf
+   nicht gefunden: Dieses Board
+FEHLER  Suche im Haus-Verlauf
+   Seite: kekse [login=kim] [kim]
+   Seite: da /kekse
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_15']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_3', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_15']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_6', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_24']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_6', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_24']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['255009'] KB
+Speicher: ['232951'] KB
 
-Alles in Ordnung
+20 Fehler: Startseite, Leiste sichtbar, Link folgt, Zurück zur vorigen Seite, Zurück zur Startseite, Seite läuft auf der Startseite nicht weiter, Neue Seite kennt die alte nicht mehr, Rückfrage (confirm), Auswahlliste, Vollbild an, Vollbild aus, Leiste wieder da, Download als fertig gezeigt, Nach Abmelden Startseite, Abmelden löscht Logins, Startseite kommt vom Haus, Favorit landet beim Haus, Verlauf landet beim Haus, Haus-Verlauf zeigt Seite und Klasse, Suche im Haus-Verlauf
