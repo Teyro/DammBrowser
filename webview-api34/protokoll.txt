@@ -1,63 +1,79 @@
 8765
-Startzeit: ['2720'] ms
-OK      Startseite
-OK      Leiste sichtbar
+Startzeit: ['4133'] ms
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Startseite
+FEHLER  Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
 OK      Tastatur bleibt zu
    Seite: da /eins
 OK      Seite über http lädt
-   Seite: da /zwei
-OK      Link folgt
-   Seite: da /eins
-OK      Zurück zur vorigen Seite
-OK      Zurück zur Startseite
+FEHLER  Link folgt
+FEHLER  Zurück zur vorigen Seite
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Zurück zur Startseite
 OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
-OK      Neue Seite kennt die alte nicht mehr
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Neue Seite kennt die alte nicht mehr
    Seite: da /frage
+   nicht gefunden: OK
 FEHLER  Rückfrage (confirm)
    Seite: da /liste
    nicht gefunden: Zwei
-   Seite: wahl Zwei
-OK      Auswahlliste
+FEHLER  Auswahlliste
    Seite: da /voll
-   Seite: voll true
-OK      Vollbild an
+FEHLER  Vollbild an
 OK      Leiste im Vollbild weg
-   Seite: voll false
-OK      Vollbild aus
-OK      Leiste wieder da
+FEHLER  Vollbild aus
+FEHLER  Leiste wieder da
    abgebrochen: /langsam
+   nicht gefunden: ⌂
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 22:34 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 22:56 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
-OK      Download als fertig gezeigt
+   nicht gefunden: ⇩
+FEHLER  Download als fertig gezeigt
    Seite: da /keks
-OK      Nach Abmelden Startseite
-   Seite: kekse [] []
+   nicht gefunden: ⋯
+   nicht gefunden: Alles abmelden
+   nicht gefunden: Jetzt abmelden
+   sichtbar: ["Pixel Launcher isn't responding", 'Close app', 'Wait']
+FEHLER  Nach Abmelden Startseite
+   Seite: kekse [login=kim] [kim]
    Seite: da /kekse
-OK      Abmelden löscht Logins
-OK      Startseite kommt vom Haus
+FEHLER  Abmelden löscht Logins
+   nicht gefunden: ⋯
+   nicht gefunden: Einstellungen
+   nicht gefunden: ⌂
+FEHLER  Startseite kommt vom Haus
 OK      Andere Stufe im selben Haus bleibt getrennt
    Seite: da /zwei
-OK      Favorit landet beim Haus
-OK      Verlauf landet beim Haus
+   nicht gefunden: ☆
+FEHLER  Favorit landet beim Haus
+FEHLER  Verlauf landet beim Haus
 OK      Verlauf ohne Anhängsel
 OK      Vom Haus gesperrte Seite bleibt zu
+   nicht gefunden: ⋯
+   nicht gefunden: Favoriten & Verlauf
+   nicht gefunden: Verlauf
 OK      Eigener Verlauf ohne die anderen
-OK      Haus-Verlauf zeigt Seite und Klasse
+   nicht gefunden: Ganzes Haus
+FEHLER  Haus-Verlauf zeigt Seite und Klasse
 OK      Gesperrtes fehlt im Haus-Verlauf
-OK      Suche im Haus-Verlauf
+   nicht gefunden: Dieses Board
+FEHLER  Suche im Haus-Verlauf
+   Seite: kekse [login=kim] [kim]
+   Seite: da /kekse
 restarting adbd as root
 8765
    Seite: da /zwei
 ['de.oejendorferdamm.dammbrowser.webview']
-Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['76166'] KB
+Speicher: ['70271'] KB
 
-1 Fehler: Rückfrage (confirm)
+19 Fehler: Startseite, Leiste sichtbar, Link folgt, Zurück zur vorigen Seite, Zurück zur Startseite, Neue Seite kennt die alte nicht mehr, Rückfrage (confirm), Auswahlliste, Vollbild an, Vollbild aus, Leiste wieder da, Download als fertig gezeigt, Nach Abmelden Startseite, Abmelden löscht Logins, Startseite kommt vom Haus, Favorit landet beim Haus, Verlauf landet beim Haus, Haus-Verlauf zeigt Seite und Klasse, Suche im Haus-Verlauf
