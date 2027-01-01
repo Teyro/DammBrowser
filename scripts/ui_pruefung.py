@@ -28,7 +28,7 @@ HAUS = "DammBrowser/Haus 4 Jahrgang 2/"
 WOLKE = {
     HAUS + "favoriten.json": json.dumps([{"name": "Kinderkino", "url": WEB + "/eins"}]),
     HAUS + "regeln.json": json.dumps({"gesperrt": ["127.0.0.1"]}),
-    HAUS + "Verlauf/anderes.json": json.dumps({"klasse": "2a", "besuche": [{"t": "Igelseite", "u": "https://igel.example/", "z": int(time.time() * 1000), "n": 3}, {"t": "Spielehoelle", "u": "http://127.0.0.1/spiel", "z": int(time.time() * 1000), "n": 1}]}),
+    HAUS + "Verlauf/anderes.json": json.dumps({"klasse": "2a", "besuche": [{"t": "Igelseite", "u": "https://igel.example/", "z": int(time.time() * 1000) + 3600000, "n": 3}, {"t": "Spielehoelle", "u": "http://127.0.0.1/spiel", "z": int(time.time() * 1000), "n": 1}]}),
     "DammBrowser/Haus 4 Jahrgang 1/favoriten.json": json.dumps([{"name": "NurErste", "url": WEB + "/eins"}]),
 }
 class Server(http.server.BaseHTTPRequestHandler):
@@ -85,10 +85,10 @@ def startseite():
     k = [t for t, _ in knoten() if t]
     if any("Setzt sich nach" in t for t in k): return True
     print("   sichtbar:", k); return False
-def tippe(text, exakt=False):
+def tippe(text, exakt=False, dy=0):
     for t, b in knoten():
         if (t == text if exakt else text.lower() in t.lower()):
-            x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", b)); sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)); return True
+            x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", b)); sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2 + dy)); return True
     print("   nicht gefunden:", text); return False
 def schriftdienst():
     """Hält die App den Google-Schriftdienst fest? Dann beendet Android sie bei dessen Neustart mit."""
@@ -145,6 +145,7 @@ pruefe("Nach Abmelden Startseite", startseite()); oeffne("/kekse"); pruefe("Abme
 tippe("⋯", True); time.sleep(1); tippe("Einstellungen"); time.sleep(1); bild("9-einstellungen"); zurueck()
 
 # Haus-Abgleich: Startseite, Favorit teilen, Sperre, gemeinsamer Verlauf
+dichte = int(re.findall(r"density: (\d+)", sh("wm", "density"))[-1]) / 160
 def eigener():
     for k, v in WOLKE.items():
         if k.startswith(HAUS + "Verlauf/") and "anderes" not in k: return json.loads(v)
@@ -160,7 +161,7 @@ pruefe("Vom Haus gesperrte Seite bleibt zu", not LOG)
 tippe("⋯", True); time.sleep(1); tippe("Favoriten & Verlauf"); time.sleep(1); tippe("Verlauf", True); time.sleep(1); bild("13-verlauf-board")
 pruefe("Eigener Verlauf ohne die anderen", not sieht("Igelseite")); tippe("Ganzes Haus", True); time.sleep(1); bild("14-verlauf-haus")
 pruefe("Haus-Verlauf zeigt Seite und Klasse", sieht("Igelseite") and sieht("2a")); pruefe("Gesperrtes fehlt im Haus-Verlauf", not sieht("Spielehoelle"))
-tippe("Im Verlauf suchen"); time.sleep(1); sh("input", "text", "igel"); time.sleep(2); bild("15-verlauf-suche"); pruefe("Suche im Haus-Verlauf", sieht("Igelseite") and not sieht("localhost:8765/zwei"))
+tippe("Dieses Board", dy=-int(46 * dichte)); time.sleep(1); sh("input", "text", "igel"); time.sleep(2); bild("15-verlauf-suche"); pruefe("Suche im Haus-Verlauf", sieht("Igelseite") and not sieht("localhost:8765/zwei"))
 zurueck(); zurueck(); tippe("⌂", True); time.sleep(1)
 
 subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
