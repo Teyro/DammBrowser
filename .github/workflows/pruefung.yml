@@ -113,15 +113,3 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: python3 -u scripts/tempo.py alt.apk neu.apk
-      - name: Bilder der echten Seiten ablegen
-        if: always()
-        run: |
-          mv bilder /tmp/b
-          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          for i in 1 2 3 4 5; do
-            git fetch -q origin pruefung-ergebnis && git checkout -qf -B pruefung-ergebnis FETCH_HEAD; git clean -fdxq
-            rm -rf tempo-api${{ matrix.api }}; cp -r /tmp/b tempo-api${{ matrix.api }}
-            git add -A && git commit -qm "Tempo API ${{ matrix.api }} ${GITHUB_SHA::7}" || exit 0
-            git push -q origin HEAD:pruefung-ergebnis && break
-            sleep $((RANDOM % 10 + 3))
-          done

@@ -93,10 +93,16 @@ class WebViewEngine(a: Activity, private val e: Ereignisse) : Engine {
         Bitmap.createBitmap(web.width.coerceAtLeast(1), web.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888).also { web.draw(Canvas(it)) }
     } catch (_: Throwable) { null })
 
-    override fun abmelden() {
+    private fun logins() {
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
         WebStorage.getInstance().deleteAllData()
+    }
+
+    override fun abmelden() {
+        logins()
+        // Die eben verworfene Seite endet erst kurz danach und kann bis dahin noch ein Cookie ablegen
+        Handler(Looper.getMainLooper()).postDelayed(::logins, 1000)
         web.clearCache(true)
         web.clearFormData()
     }

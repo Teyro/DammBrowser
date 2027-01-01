@@ -19,6 +19,8 @@ Beide lassen sich nebeneinander installieren; Verlauf, Logins und Einstellungen 
 - **Downloads** öffnen oder in die Nextcloud der Klasse legen; **Bild speichern** vom sichtbaren Ausschnitt.
 - **Tafel-Zoom** A+ (100/125/150 %), **Aufs Handy** (QR-Code der Seite).
 - **Alles abmelden** – von Hand oder automatisch nach 10/20 min Ruhe: Cookies, Logins, Verlauf weg.
+- **Tempo (FF)**: blockt Werbung und Zählskripte, kommt mit wenigen Prozessen aus; Übersetzen, Passwort-Merken, Push und
+  Vorab-Laden sind aus (`Tempo.kt`). `scripts/tempo.py` misst bei jeder Prüfung gegen die veröffentlichte Version.
 - Nextcloud-Zugang und Klasse kommen automatisch aus **DammTable** (gleicher Signaturschlüssel nötig).
 
 ## Installieren über F-Droid
