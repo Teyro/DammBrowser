@@ -1,5 +1,5 @@
 8765
-Startzeit: ['2833'] ms
+Startzeit: ['4667'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -30,7 +30,7 @@ OK      Vollbild aus
 OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:46 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 13:01 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -59,6 +59,6 @@ OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['78180'] KB
+Speicher: ['82639'] KB
 
 Alles in Ordnung
