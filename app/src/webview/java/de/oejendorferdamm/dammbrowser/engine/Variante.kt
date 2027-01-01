@@ -5,6 +5,9 @@ import android.webkit.WebView
 
 /** Variante „WebView“: die eingebaute Android-WebView – kleine APK, Alter hängt vom Board ab */
 object Variante {
+    /** So heißt die Variante im DammDashboard */
+    const val ART = "WebView"
+
     /** Ältere WebView-Versionen bekommen keine Sicherheitsupdates mehr */
     private const val MINDESTENS = 120
 

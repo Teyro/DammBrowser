@@ -34,8 +34,12 @@ class Zustand {
     var abgleichText by mutableStateOf("")
 
     val favSchule = mutableStateListOf<Favorit>()
-    val favKlasse = mutableStateListOf<Favorit>()
+    val favHaus = mutableStateListOf<Favorit>()
     val verlauf = mutableStateListOf<Besuch>()
+    /** Haus und Jahrgang, mit denen dieses Board Startseite und Verlauf teilt – leer vor dem ersten Abgleich */
+    var gruppe by mutableStateOf("")
+    /** Besuche aller Boards des Hauses, neueste zuerst; leer = es wird nichts geteilt */
+    var hausVerlauf by mutableStateOf<List<Besuch>>(emptyList())
     val downloads = mutableStateListOf<Download>()
 
     fun melde(text: String) { meldung = text }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Klickt eine Variante im Emulator durch: python3 scripts/ui_pruefung.py <App-ID>
 Die Seiten liefert ein kleiner Server auf diesem Rechner; sie melden über /log, was im Browser wirklich passiert."""
-import http.server, os, re, subprocess, sys, threading, time
+import http.server, json, os, re, subprocess, sys, threading, time
 from xml.etree import ElementTree as ET
 
 APP = sys.argv[1]
@@ -22,6 +22,15 @@ SEITEN = {
     "/kekse": ("Kekse", "<h1>Kekse</h1>", "log('kekse ['+document.cookie+'] ['+(localStorage.login||'')+']')"),
 }
 
+# Nachgebaute Nextcloud: Zugang kommt aus src/pruefung (Klasse 2b, Haus 4)
+DAV = "/remote.php/dav/files/pruefung/"
+HAUS = "DammBrowser/Haus 4 Jahrgang 2/"
+WOLKE = {
+    HAUS + "favoriten.json": json.dumps([{"name": "Kinderkino", "url": WEB + "/eins"}]),
+    HAUS + "regeln.json": json.dumps({"gesperrt": ["127.0.0.1"]}),
+    HAUS + "Verlauf/anderes.json": json.dumps({"klasse": "2a", "besuche": [{"t": "Igelseite", "u": "https://igel.example/", "z": int(time.time() * 1000), "n": 3}, {"t": "Spielehoelle", "u": "http://127.0.0.1/spiel", "z": int(time.time() * 1000), "n": 1}]}),
+    "DammBrowser/Haus 4 Jahrgang 1/favoriten.json": json.dumps([{"name": "NurErste", "url": WEB + "/eins"}]),
+}
 class Server(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
@@ -30,10 +39,24 @@ class Server(http.server.BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         for n, w in k.items(): self.send_header(n.replace("_", "-"), w)
         self.end_headers(); self.wfile.write(b)
+    def dav(self):
+        from urllib.parse import unquote
+        pfad = unquote(self.path)[len(DAV):].rstrip("/")
+        koerper = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        status, b = 405, b""
+        if self.command == "GET": status, b = (200, WOLKE[pfad].encode()) if pfad in WOLKE else (404, b"")
+        if self.command == "PUT": WOLKE[pfad] = koerper.decode(); status = 201
+        if self.command == "DELETE": status = 204 if WOLKE.pop(pfad, None) else 404
+        if self.command == "MKCOL": status = 405 if any(k.startswith(pfad + "/") for k in WOLKE) else 201
+        if self.command == "PROPFIND":
+            status = 207; b = "".join(f"<d:response><d:href>{DAV}{n}</d:href></d:response>" for n in [pfad + "/"] + [k for k in WOLKE if k.startswith(pfad + "/")]).encode()
+        self.send_response(status); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    do_PUT = do_DELETE = do_MKCOL = do_PROPFIND = dav
     def do_GET(self):
         from urllib.parse import unquote
         p, _, q = self.path.partition("?")
         try:
+            if p.startswith(DAV): return self.dav()
             if p == "/log": LOG.append(unquote(q)); print("   Seite:", unquote(q), flush=True); return self.antwort(b"ok")
             if p == "/puls": PULSE.append(time.time()); return self.antwort(b"ok")
             if p == "/langsam":
@@ -120,6 +143,25 @@ pruefe("Download läuft trotz Startseite fertig", "1000000" in d); tippe("⇩", 
 oeffne("/keks"); geloggt("da /keks"); time.sleep(3); tippe("⋯", True); time.sleep(1); bild("8-menue"); tippe("Alles abmelden"); time.sleep(1); tippe("Jetzt abmelden"); time.sleep(4)
 pruefe("Nach Abmelden Startseite", startseite()); oeffne("/kekse"); pruefe("Abmelden löscht Logins", geloggt("kekse [] []"))
 tippe("⋯", True); time.sleep(1); tippe("Einstellungen"); time.sleep(1); bild("9-einstellungen"); zurueck()
+
+# Haus-Abgleich: Startseite, Favorit teilen, Sperre, gemeinsamer Verlauf
+def eigener():
+    for k, v in WOLKE.items():
+        if k.startswith(HAUS + "Verlauf/") and "anderes" not in k: return json.loads(v)
+    return {"besuche": []}
+tippe("⌂", True); time.sleep(2); bild("12-haus-start")
+pruefe("Startseite kommt vom Haus", sieht("Kinderkino")); pruefe("Andere Stufe im selben Haus bleibt getrennt", not sieht("NurErste"))
+oeffne("/zwei?geheim=1"); geloggt("da /zwei"); time.sleep(2); tippe("☆", True)   # Favorit setzen gleicht sofort ab
+pruefe("Favorit landet beim Haus", warte(lambda: "/zwei" in WOLKE[HAUS + "favoriten.json"] and "/eins" in WOLKE[HAUS + "favoriten.json"]))
+pruefe("Verlauf landet beim Haus", warte(lambda: any(b["u"] == WEB + "/zwei" for b in eigener()["besuche"]) and eigener()["klasse"] == "2b"))
+pruefe("Verlauf ohne Anhängsel", "geheim" not in json.dumps(eigener()))
+LOG.clear(); sh("am", "start", "-a", "android.intent.action.VIEW", "-d", "http://127.0.0.1:8765/eins", "-n", f"{APP}/de.oejendorferdamm.dammbrowser.MainActivity"); time.sleep(4)
+pruefe("Vom Haus gesperrte Seite bleibt zu", not LOG)
+tippe("⋯", True); time.sleep(1); tippe("Favoriten & Verlauf"); time.sleep(1); tippe("Verlauf", True); time.sleep(1); bild("13-verlauf-board")
+pruefe("Eigener Verlauf ohne die anderen", not sieht("Igelseite")); tippe("Ganzes Haus", True); time.sleep(1); bild("14-verlauf-haus")
+pruefe("Haus-Verlauf zeigt Seite und Klasse", sieht("Igelseite") and sieht("2a")); pruefe("Gesperrtes fehlt im Haus-Verlauf", not sieht("Spielehoelle"))
+tippe("Im Verlauf suchen"); time.sleep(1); sh("input", "text", "igel"); time.sleep(2); bild("15-verlauf-suche"); pruefe("Suche im Haus-Verlauf", sieht("Igelseite") and not sieht("localhost:8765/zwei"))
+zurueck(); zurueck(); tippe("⌂", True); time.sleep(1)
 
 subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
 pid = sh("pidof", APP).strip(); oeffne("/zwei"); time.sleep(4)

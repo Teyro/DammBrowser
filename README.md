@@ -12,10 +12,13 @@ Schlanker Schul-Browser für die Clevertouch-Boards der Schule Öjendorfer Damm 
 Beide lassen sich nebeneinander installieren; Verlauf, Logins und Einstellungen sind getrennt.
 
 - **Startseite** mit Uhr, Suche (fragFINN, Blinde Kuh oder Startpage) und großen Kacheln wie im DammLauncher.
-- **Favoriten** der Schule (`DammBrowser/Alle/favoriten.json`) und der Klasse (`DammBrowser/Klasse 2b/favoriten.json`) –
-  ☆ auf einer Seite teilt sie mit allen Boards der Klasse.
-- **Regeln** (`regeln.json` in Alle bzw. Klasse): `{"nurErlaubte": false, "erlaubt": ["anton.app"], "gesperrt": ["tiktok.com"]}`.
-- **Verlauf** bleibt nur auf dem Board.
+- **Hausweise gemeinsam**: Alle Boards von Haus und Jahrgang (Ordner `DammBrowser/Haus 4 Jahrgang 2`) teilen Startseite, Favoriten, Sperren
+  und Verlauf. Zwei Klassenstufen in einem Haus bleiben getrennt. Das Haus ergibt sich aus der Klasse in DammTable; einzelne Boards
+  (z. B. Verwaltung) ordnet das [DammDashboard](https://github.com/Teyro/DammDashboard) zu. Abgleich alle 30–45 Minuten.
+- **Favoriten** der Schule (`DammBrowser/Alle/favoriten.json`) und des Hauses – ☆ auf einer Seite legt sie allen Boards des Hauses auf die Startseite.
+- **Regeln** (`regeln.json` in Alle, Haus oder Klasse): `{"nurErlaubte": false, "erlaubt": ["anton.app"], "gesperrt": ["tiktok.com"]}`.
+- **Verlauf** mit Suche und Filter: dieses Board oder das ganze Haus, mit Klasse an jeder Seite. Geteilt werden Titel und Adresse ohne
+  Anhängsel (`?…`, also ohne Suchwörter und Anmelde-Schlüssel), nie ein Name; nach 30 Tagen ist es weg. In der Verwaltung wird kein Verlauf geteilt.
 - **Downloads** öffnen oder in die Nextcloud der Klasse legen; **Bild speichern** vom sichtbaren Ausschnitt.
 - **Tafel-Zoom** A+ (100/125/150 %), **Aufs Handy** (QR-Code der Seite).
 - **Alles abmelden** – von Hand oder automatisch nach 10/20 min Ruhe: Cookies, Logins, Verlauf weg.

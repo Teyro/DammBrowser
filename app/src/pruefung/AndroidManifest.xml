@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Steht im Emulator für DammTable: Klasse 2b in Haus 4, Nextcloud = scripts/ui_pruefung.py -->
+        <provider android:name=".DammTableAttrappe" android:authorities="de.oejendorferdamm.dammtable.stundenplan" android:exported="false" />
+    </application>
+</manifest>

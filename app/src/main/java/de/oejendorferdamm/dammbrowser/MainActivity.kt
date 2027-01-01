@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity(), Steuerung {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         s = Speicher(this)
-        z.favSchule.addAll(s.favSchule); z.favKlasse.addAll(s.favKlasse); z.verlauf.addAll(s.verlauf)
+        z.favSchule.addAll(s.favSchule); z.favHaus.addAll(s.favHaus); z.verlauf.addAll(s.verlauf); z.gruppe = s.gruppe
         z.downloads.addAll(Downloads.vorhandene(this))
         // Der Rahmen nimmt den Fokus, den Android beim Start vergibt – sonst bekäme ihn das Adressfeld samt Tastatur.
         // Nicht als focusable in Compose: das verschluckt den ersten Zurück-Druck.
@@ -158,6 +158,7 @@ class MainActivity : ComponentActivity(), Steuerung {
         if (neu === alt) return
         z.verlauf.clear(); z.verlauf.addAll(neu)
         s.verlauf = neu
+        if (Abgleich.teiltVerlauf(s.gruppe)) s.hausOffenAendern { Besuch.sammle(it, neu.first(), neu = alt.firstOrNull()?.url != url) }
     }
 
     // ---------- Steuerung aus der Oberfläche ----------
@@ -190,21 +191,23 @@ class MainActivity : ComponentActivity(), Steuerung {
         z.melde("Tafel-Zoom ${(ZOOM[z.zoomStufe] * 100).toInt()} %")
     }
 
-    override fun istFavorit(url: String) = (z.favSchule + z.favKlasse).any { it.url == url }
+    override fun darfZeigen(url: String) = s.regeln.darf(url, s.nurErlaubte)
+
+    override fun istFavorit(url: String) = (z.favSchule + z.favHaus).any { it.url == url }
 
     override fun favoritUmschalten() {
         val url = z.adresse.takeIf { !z.aufStart && it.startsWith("http") } ?: return z.melde("Erst eine Seite öffnen")
-        if (z.favSchule.any { it.url == url }) return z.melde("Favorit der Schule – nur in der Nextcloud änderbar")
-        val war = z.favKlasse.any { it.url == url }
-        favKlasseAendern { l -> if (war) l.filter { it.url != url } else l + Favorit(z.titel.ifBlank { Adresse.kurz(url) }.take(40), url) }
-        z.melde(if (war) "Favorit entfernt" else "Favorit gespeichert – gilt für alle Boards der Klasse")
+        if (z.favSchule.any { it.url == url }) return z.melde("Favorit der Schule – nur im DammDashboard änderbar")
+        val war = z.favHaus.any { it.url == url }
+        favHausAendern { l -> if (war) l.filter { it.url != url } else l + Favorit(z.titel.ifBlank { Adresse.kurz(url) }.take(40), url) }
+        z.melde(if (war) "Favorit entfernt" else "Favorit gespeichert – gilt für alle Boards im Haus")
     }
 
-    override fun favoritEntfernen(f: Favorit) { if (f.herkunft == Favorit.KLASSE) favKlasseAendern { l -> l.filter { it.url != f.url } } }
+    override fun favoritEntfernen(f: Favorit) { if (f.herkunft == Favorit.HAUS) favHausAendern { l -> l.filter { it.url != f.url } } }
 
-    private fun favKlasseAendern(aendern: (List<Favorit>) -> List<Favorit>) {
-        val neu = s.favKlasseAendern(aendern)
-        z.favKlasse.clear(); z.favKlasse.addAll(neu)
+    private fun favHausAendern(aendern: (List<Favorit>) -> List<Favorit>) {
+        val neu = s.favHausAendern(aendern)
+        z.favHaus.clear(); z.favHaus.addAll(neu)
         lifecycleScope.launch { abgleich() }
     }
 
@@ -232,9 +235,10 @@ class MainActivity : ComponentActivity(), Steuerung {
     private suspend fun abgleich() {
         val text = withContext(Dispatchers.IO) { try { Abgleich.los(this@MainActivity, s) } catch (_: Exception) { "Abgleich fehlgeschlagen" } }
         z.favSchule.clear(); z.favSchule.addAll(s.favSchule)
-        z.favKlasse.clear(); z.favKlasse.addAll(s.favKlasse)
+        z.favHaus.clear(); z.favHaus.addAll(s.favHaus)
+        z.gruppe = s.gruppe; z.hausVerlauf = s.hausVerlauf
         val zeit = if (s.letzterAbgleich > 0) java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(s.letzterAbgleich)) else "–"
-        z.abgleichText = if (text == "Abgeglichen") "Nextcloud ${s.klasse.ifBlank { "Schule" }} · $zeit" else "$text · zuletzt $zeit"
+        z.abgleichText = if (text == "Abgeglichen") "Nextcloud ${s.gruppe} · $zeit" else "$text · zuletzt $zeit"
     }
 
     // ---------- Bild, Downloads ----------

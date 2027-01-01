@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,6 +47,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import de.oejendorferdamm.dammbrowser.engine.Variante
+import de.oejendorferdamm.dammbrowser.kern.Abgleich
 import de.oejendorferdamm.dammbrowser.kern.Adresse
 import de.oejendorferdamm.dammbrowser.kern.Download
 import de.oejendorferdamm.dammbrowser.kern.Favorit
@@ -62,6 +64,7 @@ interface Steuerung {
     fun oeffne(url: String)
     fun zurueck(); fun vor(); fun neuLaden(); fun start(); fun zoom()
     fun istFavorit(url: String): Boolean
+    fun darfZeigen(url: String): Boolean
     fun favoritUmschalten()
     fun favoritEntfernen(f: Favorit)
     fun verlaufLeeren()
@@ -177,7 +180,7 @@ private fun Startseite(z: Zustand, st: Steuerung) {
     var jetzt by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { jetzt = Date(); delay(10_000) } }
     var suche by remember { mutableStateOf("") }
-    val kacheln = z.favSchule + z.favKlasse
+    val kacheln = z.favSchule + z.favHaus
     Column(Modifier.fillMaxSize().background(Farben.Grund).schluckt()
         .verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically)) {
@@ -203,7 +206,7 @@ private fun Startseite(z: Zustand, st: Steuerung) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (z.abgleichText.isNotEmpty()) Hinweis(z.abgleichText)
             if (st.ruhe() > 0) Hinweis("↻ Setzt sich nach ${st.ruhe()} min Ruhe zurück")
-            Hinweis("☆ auf einer Seite = Favorit für die Klasse")
+            Hinweis("☆ auf einer Seite = Kachel für das ganze Haus")
         }
     }
 }
@@ -229,9 +232,16 @@ private fun Hinweis(text: String) =
 private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
     Abdunkeln { z.reiter = null }
     val uhr = remember { DateFormat.getTimeInstance(DateFormat.SHORT, Locale.GERMANY) }
-    val nachTagen = remember(z.verlauf.toList()) {
+    var haus by remember { mutableStateOf(false) }
+    var suche by remember { mutableStateOf("") }
+    var klasse by remember { mutableStateOf("") }
+    val klassen = remember(z.hausVerlauf) { z.hausVerlauf.map { it.klasse }.filter { it.isNotBlank() }.distinct().sorted() }
+    val nachTagen = remember(z.verlauf.toList(), z.hausVerlauf, haus, suche, klasse) {
         val tag = SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY)
-        z.verlauf.groupBy { tag.format(Date(it.zeit)) }.toList()
+        // Gesperrtes zeigt der Haus-Verlauf nicht – sonst wäre er die Liste der verbotenen Seiten
+        (if (haus) z.hausVerlauf.filter { (klasse.isEmpty() || it.klasse == klasse) && st.darfZeigen(it.url) } else z.verlauf)
+            .filter { b -> suche.isBlank() || suche.trim().split(' ').all { b.titel.contains(it, true) || b.url.contains(it, true) || b.klasse.equals(it, true) } }
+            .take(300).groupBy { tag.format(Date(it.zeit)) }.toList()
     }
     Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(460.dp).background(Farben.Karte).padding(vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -240,9 +250,18 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
         }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Reiter.FAVORITEN to "Favoriten", Reiter.VERLAUF to "Verlauf", Reiter.DOWNLOADS to "Downloads").forEach { (r, n) ->
-                val an = z.reiter == r
-                Text(n, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (an) Farben.Karte else Farben.Text2,
-                    modifier = Modifier.clip(CircleShape).background(if (an) Farben.Text else Color.Transparent).clickable { z.reiter = r }.padding(horizontal = 16.dp, vertical = 8.dp))
+                Marke(n, z.reiter == r) { z.reiter = r }
+            }
+        }
+        if (z.reiter == Reiter.VERLAUF) Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.fillMaxWidth().clip(CircleShape).background(Farben.Grund).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                if (suche.isEmpty()) Text("Im Verlauf suchen", fontSize = 16.sp, color = Farben.Text2)
+                BasicTextField(suche, { suche = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = Farben.Text), modifier = Modifier.fillMaxWidth())
+            }
+            if (z.hausVerlauf.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Marke("Dieses Board", !haus, klein = true) { haus = false }
+                Marke("Ganzes Haus", haus && klasse.isEmpty(), klein = true) { haus = true; klasse = "" }
+                klassen.forEach { k -> Marke(k, haus && klasse == k, klein = true) { haus = true; klasse = k } }
             }
         }
         // Lazy: bis zu 300 Verlaufseinträge, gezeichnet wird nur der sichtbare Teil
@@ -251,19 +270,19 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
                 Reiter.FAVORITEN -> {
                     item { Gruppe("Von der Schule") }
                     items(z.favSchule) { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "🔒") { st.oeffne(f.url) } }
-                    item { Gruppe(if (z.favKlasse.isEmpty()) "Klasse – noch keine (☆ auf einer Seite)" else "Klasse") }
-                    items(z.favKlasse) { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "✕", rechtsKlick = { st.favoritEntfernen(f) }) { st.oeffne(f.url) } }
+                    item { Gruppe(z.gruppe.ifEmpty { "Haus" } + if (z.favHaus.isEmpty()) " – noch keine (☆ auf einer Seite)" else "") }
+                    items(z.favHaus) { f -> Eintrag(f.name, Adresse.kurz(f.url), Farben.kachel(f.url), rechts = "✕", rechtsKlick = { st.favoritEntfernen(f) }) { st.oeffne(f.url) } }
                 }
                 Reiter.VERLAUF -> {
                     nachTagen.forEach { (t, liste) ->
                         item { Gruppe(t) }
-                        items(liste) { b -> Eintrag(b.titel, Adresse.kurz(b.url), null, rechts = uhr.format(Date(b.zeit))) { st.oeffne(b.url) } }
+                        items(liste) { b -> Eintrag(b.titel, Adresse.kurz(b.url), null, marke = b.klasse, rechts = uhr.format(Date(b.zeit))) { st.oeffne(b.url) } }
                     }
                     item {
-                        if (z.verlauf.isEmpty()) Gruppe("Noch nichts besucht")
-                        else Text("Verlauf leeren", color = Farben.Rot, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { st.verlaufLeeren() }.padding(12.dp))
+                        if (nachTagen.isEmpty()) Gruppe(if (suche.isBlank()) "Noch nichts besucht" else "Nichts gefunden")
+                        else if (!haus) Text("Verlauf leeren", color = Farben.Rot, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { st.verlaufLeeren() }.padding(12.dp))
                     }
-                    item { Gruppe("Der Verlauf bleibt auf diesem Board und wird beim Abmelden gelöscht") }
+                    item { Gruppe(if (Abgleich.teiltVerlauf(z.gruppe)) "Besuchte Seiten sehen 30 Tage lang alle Boards von ${z.gruppe} und die Verwaltung – mit Klasse, ohne Namen" else "Der Verlauf bleibt auf diesem Board und wird beim Abmelden gelöscht") }
                 }
                 Reiter.DOWNLOADS -> {
                     if (z.downloads.isEmpty()) item { Gruppe("Noch keine Downloads") }
@@ -278,10 +297,15 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
 }
 
 @Composable
+private fun Marke(text: String, an: Boolean, klein: Boolean = false, beiKlick: () -> Unit) =
+    Text(text, fontSize = if (klein) 14.sp else 16.sp, fontWeight = FontWeight.Bold, color = if (an) Farben.Karte else Farben.Text2, maxLines = 1,
+        modifier = Modifier.clip(CircleShape).background(if (an) Farben.Text else Color.Transparent).clickable(onClick = beiKlick).padding(horizontal = if (klein) 12.dp else 16.dp, vertical = 8.dp))
+
+@Composable
 private fun Gruppe(text: String) = Text(text.uppercase(), fontSize = 12.sp, letterSpacing = 1.sp, color = Farben.Text2, modifier = Modifier.padding(start = 8.dp, top = 14.dp, bottom = 4.dp))
 
 @Composable
-private fun Eintrag(titel: String, unter: String, farbe: Color?, rechts: String? = null, rechtsKlick: (() -> Unit)? = null, beiKlick: () -> Unit) {
+private fun Eintrag(titel: String, unter: String, farbe: Color?, marke: String = "", rechts: String? = null, rechtsKlick: (() -> Unit)? = null, beiKlick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = beiKlick).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (farbe != null) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(farbe), contentAlignment = Alignment.Center) {
@@ -293,6 +317,8 @@ private fun Eintrag(titel: String, unter: String, farbe: Color?, rechts: String?
             Text(titel, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Farben.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(unter, fontSize = 13.sp, color = Farben.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        if (marke.isNotEmpty()) Text(marke, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Farben.Text2,
+            modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(Farben.Linie).padding(horizontal = 9.dp, vertical = 3.dp))
         if (rechts != null) Text(rechts, fontSize = 14.sp, color = Farben.Text2,
             modifier = (if (rechtsKlick != null) Modifier.clip(CircleShape).clickable(onClick = rechtsKlick) else Modifier).padding(8.dp))
     }
@@ -399,7 +425,7 @@ private fun BoxScope.Abmelden(st: Steuerung) {
     var rest by remember { mutableIntStateOf(5) }
     LaunchedEffect(Unit) { while (rest > 0) { delay(1000); rest-- }; st.abmelden() }
     Fenster(st, "Alles abmelden?") {
-        Text("Logins, Cookies, Verlauf und offene Seiten werden gelöscht. Favoriten und Downloads bleiben.", fontSize = 17.sp, color = Farben.Text2)
+        Text("Logins, Cookies, Verlauf und offene Seiten werden auf diesem Board gelöscht. Favoriten und Downloads bleiben.", fontSize = 17.sp, color = Farben.Text2)
         Text("$rest", fontSize = 64.sp, fontWeight = FontWeight.Bold, color = Farben.Rot, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
             RoterKnopf("Abbrechen", grau = true) { st.dialog(null) }

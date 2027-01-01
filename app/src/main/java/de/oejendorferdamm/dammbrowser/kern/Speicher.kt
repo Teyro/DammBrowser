@@ -1,10 +1,8 @@
 package de.oejendorferdamm.dammbrowser.kern
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 
-/** Alles, was auf dem Board bleibt: Einstellungen, Favoriten (Schule/Klasse), Regeln, Verlauf */
+/** Alles, was auf dem Board bleibt: Einstellungen, Favoriten (Schule/Haus), Regeln, Verlauf */
 class Speicher(c: Context) {
     private val p = c.getSharedPreferences("dammbrowser", Context.MODE_PRIVATE)
 
@@ -20,23 +18,24 @@ class Speicher(c: Context) {
         set(v) = p.edit().putBoolean("nurErlaubte", v).apply()
 
     var favSchule: List<Favorit>
-        get() = Favorit.liste(p.getString("favSchule", null), Favorit.SCHULE).ifEmpty { VORGABE }
+        get() = p.getString("favSchule", null)?.let { Favorit.liste(it, Favorit.SCHULE) } ?: VORGABE
         set(v) = p.edit().putString("favSchule", Favorit.json(v)).apply()
-    val favKlasse: List<Favorit>
-        get() = Favorit.liste(p.getString("favKlasse", null), Favorit.KLASSE)
-    /** Klassen-Favoriten am Board geändert, aber noch nicht in der Nextcloud */
-    val favKlasseOffen: Boolean get() = p.getBoolean("favKlasseOffen", false)
-    /** Stand des letzten Abgleichs – der Unterschied zu [favKlasse] sind die eigenen Änderungen */
-    val favKlasseBasis: List<Favorit>
-        get() = Favorit.liste(p.getString("favKlasseBasis", null), Favorit.KLASSE)
+    /** Gespeichert unter „favKlasse“: Bis 27.1.1 teilte nur die Klasse; so gehen deren Favoriten beim Update ans Haus */
+    val favHaus: List<Favorit>
+        get() = Favorit.liste(p.getString("favKlasse", null), Favorit.HAUS)
+    /** Haus-Favoriten am Board geändert, aber noch nicht in der Nextcloud */
+    val favHausOffen: Boolean get() = p.getBoolean("favKlasseOffen", false)
+    /** Stand des letzten Abgleichs – der Unterschied zu [favHaus] sind die eigenen Änderungen */
+    val favHausBasis: List<Favorit>
+        get() = Favorit.liste(p.getString("favKlasseBasis", null), Favorit.HAUS)
 
     /** Änderung am Board (Haupt-Thread) */
     @Synchronized
-    fun favKlasseAendern(aendern: (List<Favorit>) -> List<Favorit>): List<Favorit> {
-        val alt = favKlasse
+    fun favHausAendern(aendern: (List<Favorit>) -> List<Favorit>): List<Favorit> {
+        val alt = favHaus
         val neu = aendern(alt)
         p.edit().apply {
-            if (!favKlasseOffen) putString("favKlasseBasis", Favorit.json(alt))
+            if (!favHausOffen) putString("favKlasseBasis", Favorit.json(alt))
             putString("favKlasse", Favorit.json(neu)).putBoolean("favKlasseOffen", true)
         }.apply()
         return neu
@@ -44,13 +43,34 @@ class Speicher(c: Context) {
 
     /** Ergebnis des Abgleichs (Hintergrund); was seit [vorher] am Board dazukam, bleibt offen für das nächste Mal */
     @Synchronized
-    fun favKlasseUebernehmen(vorher: List<Favorit>, neu: List<Favorit>) {
-        val jetzt = favKlasse
+    fun favHausUebernehmen(vorher: List<Favorit>, neu: List<Favorit>) {
+        val jetzt = favHaus
         p.edit().putString("favKlasse", Favorit.json(Favorit.vereinen(vorher, jetzt, neu))).putString("favKlasseBasis", Favorit.json(neu))
             .putBoolean("favKlasseOffen", jetzt != vorher).apply()
     }
 
-    fun klasseVergessen() = p.edit().remove("favKlasse").remove("favKlasseBasis").remove("favKlasseOffen").apply()
+    /** Board gehört jetzt zu [neu]. Favoriten und Besuche des alten Hauses gehen nicht mit;
+     *  nur beim allerersten Mal ([gruppe] leer) kommen die vorhandenen Favoriten mit. */
+    @Synchronized
+    fun gruppeWechseln(neu: String) = p.edit().apply {
+        if (gruppe.isNotEmpty()) remove("favKlasse").remove("favKlasseBasis").remove("favKlasseOffen")
+        else if (favHaus.isNotEmpty()) putString("favKlasseBasis", "[]").putBoolean("favKlasseOffen", true)
+        remove("hausOffen").putString("gruppe", neu)
+    }.apply()
+
+    /** „Haus 4 Jahrgang 2“, „Verwaltung“ … – leer, bis der erste Abgleich geklappt hat */
+    val gruppe: String get() = p.getString("gruppe", "")!!
+    /** Name dieses Browsers in der Nextcloud (zufällig, sagt nichts über Gerät oder Person) */
+    val kennung: String
+        @Synchronized get() = p.getString("kennung", null) ?: java.util.UUID.randomUUID().toString().take(8).also { p.edit().putString("kennung", it).apply() }
+
+    /** Besuche für den Haus-Verlauf, die noch nicht in der Nextcloud stehen; überstehen das Abmelden */
+    val hausOffen: List<Besuch> get() = Besuch.liste(p.getString("hausOffen", null))
+    @Synchronized
+    fun hausOffenAendern(aendern: (List<Besuch>) -> List<Besuch>) = p.edit().putString("hausOffen", Besuch.json(aendern(hausOffen).take(500)).toString()).apply()
+    /** Was alle Boards des Hauses besucht haben – nur im Arbeitsspeicher, kommt mit jedem Abgleich neu */
+    @Volatile
+    var hausVerlauf: List<Besuch> = emptyList()
 
     /** Wird bei jedem Seitenaufruf gefragt – deshalb nur einmal aus dem Speicher gelesen */
     @Volatile
@@ -70,11 +90,8 @@ class Speicher(c: Context) {
         set(v) = p.edit().putString("klasse", v).apply()
 
     var verlauf: List<Besuch>
-        get() = try {
-            val a = JSONArray(p.getString("verlauf", "[]"))
-            (0 until a.length()).map { a.getJSONObject(it).let { o -> Besuch(o.optString("t"), o.optString("u"), o.optLong("z")) } }
-        } catch (_: Exception) { emptyList() }
-        set(v) = p.edit().putString("verlauf", JSONArray(v.map { JSONObject().put("t", it.titel).put("u", it.url).put("z", it.zeit) }).toString()).apply()
+        get() = Besuch.liste(p.getString("verlauf", null))
+        set(v) = p.edit().putString("verlauf", Besuch.json(v).toString()).apply()
 
     companion object {
         /** Bis die Schule eigene Favoriten in DammBrowser/Alle ablegt */
