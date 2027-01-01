@@ -1,5 +1,5 @@
 8765
-Startzeit: ['4610'] ms
+Startzeit: ['3296'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -30,15 +30,15 @@ OK      Vollbild aus
 OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 01:32 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 01:47 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
 OK      Nach Abmelden Startseite
-   Seite: kekse [login=kim] []
+   Seite: kekse [] []
    Seite: da /kekse
-FEHLER  Abmelden löscht Logins
+OK      Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
@@ -48,6 +48,6 @@ OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['80311'] KB
+Speicher: ['83735'] KB
 
-1 Fehler: Abmelden löscht Logins
+Alles in Ordnung
