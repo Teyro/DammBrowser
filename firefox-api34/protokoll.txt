@@ -1,5 +1,5 @@
 8765
-Startzeit: ['3053'] ms
+Startzeit: ['1567'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -28,14 +28,14 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:36 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:47 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
 OK      Nach Abmelden Startseite
-   Seite: kekse [] []
    Seite: da /kekse
+   Seite: kekse [] []
 OK      Abmelden löscht Logins
 OK      Startseite kommt vom Haus
 OK      Andere Stufe im selben Haus bleibt getrennt
@@ -47,16 +47,15 @@ OK      Vom Haus gesperrte Seite bleibt zu
 OK      Eigener Verlauf ohne die anderen
 OK      Haus-Verlauf zeigt Seite und Klasse
 OK      Gesperrtes fehlt im Haus-Verlauf
-FEHLER  Suche im Haus-Verlauf
-restarting adbd as root
+OK      Suche im Haus-Verlauf
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_9', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_9', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_28', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_28', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_36']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['222192'] KB
+Speicher: ['251981'] KB
 
-1 Fehler: Suche im Haus-Verlauf
+Alles in Ordnung
