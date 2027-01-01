@@ -1,4 +1,4 @@
-Startzeit: ['779'] ms
+Startzeit: ['1438'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -27,7 +27,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 980
--rw-rw---- 1 u0_a77 sdcard_rw 1000000 2027-01-01 12:47 100_ Blatt.bin
+-rw-rw---- 1 u0_a77 sdcard_rw 1000000 2027-01-01 13:03 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -46,15 +46,15 @@ OK      Vom Haus gesperrte Seite bleibt zu
 OK      Eigener Verlauf ohne die anderen
 OK      Haus-Verlauf zeigt Seite und Klasse
 OK      Gesperrtes fehlt im Haus-Verlauf
-FEHLER  Suche im Haus-Verlauf
+OK      Suche im Haus-Verlauf
 restarting adbd as root
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_16']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_16']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['216459'] KB
+Speicher: ['224552'] KB
 
-1 Fehler: Suche im Haus-Verlauf
+Alles in Ordnung
