@@ -232,6 +232,7 @@ private fun Hinweis(text: String) =
 private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
     Abdunkeln { z.reiter = null }
     val uhr = remember { DateFormat.getTimeInstance(DateFormat.SHORT, Locale.GERMANY) }
+    val fokus = LocalFocusManager.current
     var haus by remember { mutableStateOf(false) }
     var suche by remember { mutableStateOf("") }
     var klasse by remember { mutableStateOf("") }
@@ -256,7 +257,8 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
         if (z.reiter == Reiter.VERLAUF) Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.fillMaxWidth().clip(CircleShape).background(Farben.Grund).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 if (suche.isEmpty()) Text("Im Verlauf suchen", fontSize = 16.sp, color = Farben.Text2)
-                BasicTextField(suche, { suche = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = Farben.Text), modifier = Modifier.fillMaxWidth())
+                BasicTextField(suche, { suche = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = Farben.Text),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { fokus.clearFocus() }), modifier = Modifier.fillMaxWidth())
             }
             if (z.hausVerlauf.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Marke("Dieses Board", !haus, klein = true) { haus = false }
@@ -291,7 +293,8 @@ private fun BoxScope.Bibliothek(z: Zustand, st: Steuerung) {
                 null -> {}
             }
         }
-        Text(z.abgleichText.ifEmpty { "Nextcloud: noch nicht abgeglichen" }, fontSize = 13.sp, color = Farben.Text2,
+        // Beim Suchen nimmt die Tastatur schon viel Platz – der gehört dann den Treffern
+        if (z.reiter != Reiter.VERLAUF || suche.isEmpty()) Text(z.abgleichText.ifEmpty { "Nextcloud: noch nicht abgeglichen" }, fontSize = 13.sp, color = Farben.Text2,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Farben.Grund).padding(10.dp))
     }
 }
