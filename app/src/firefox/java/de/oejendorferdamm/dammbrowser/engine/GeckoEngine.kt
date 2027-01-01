@@ -71,7 +71,6 @@ class GeckoEngine(a: Activity, private val e: Ereignisse) : Engine {
     }
 
     override fun laden(url: String) = sitzung.loadUri(url)
-    override fun aktiv(an: Boolean) = sitzung.setActive(an)
     override fun zurueck() = sitzung.goBack()
     override fun vor() = sitzung.goForward()
     override fun neuLaden() = sitzung.reload()

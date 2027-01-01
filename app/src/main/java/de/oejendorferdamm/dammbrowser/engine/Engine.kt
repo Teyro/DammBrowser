@@ -12,8 +12,6 @@ import java.io.InputStream
 interface Engine {
     val ansicht: View
     fun laden(url: String)
-    /** false = eine andere App liegt davor: Seite nicht weiter zeichnen und rechnen lassen (Ton läuft weiter) */
-    fun aktiv(an: Boolean) {}
     fun zurueck()
     fun vor()
     fun neuLaden()

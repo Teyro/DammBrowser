@@ -45,7 +45,7 @@ def rechenzeit():
         if len(t) > 13: s += int(t[11]) + int(t[12])
     return s / 100
 def speicher():
-    t = sh("dumpsys", "meminfo").split("Total PSS by OOM")[0]
+    t = sh("dumpsys", "meminfo").partition("Total PSS by process")[2].split("Total PSS by OOM")[0]   # Android 14 listet davor noch RSS
     return sum(int(k.replace(",", "")) for k in re.findall(r"([\d,]+)K: " + re.escape(APP), t)) / 1024
 def stopp(): sh("am", "force-stop", APP); time.sleep(1.5)
 
@@ -63,10 +63,31 @@ def messe(v, apk):
     lade("/dauer"); time.sleep(2); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(4)
     a = rechenzeit(); time.sleep(8); merke("Rechenzeit in 8 s, andere App davor (s)", v, rechenzeit() - a); stopp()
 
+ECHT = ["https://www.kicker.de/", "https://www.wetter.com/", "https://www.chefkoch.de/"]
+def listen(): return sh("find", f"/data/data/{APP}", "-name", "ads-track-digest256*").strip()
+def netz():
+    uid = re.search(r"userId=(\d+)", sh("dumpsys", "package", APP))[1]
+    sh("dumpsys", "netstats", "--poll"); t = sh("dumpsys", "netstats", "detail")
+    return sum(int(y) for x in re.findall(rf"uid={uid} set=\w+ tag=0x0.*?(?=ident=|uid=|$)", t, re.S) for y in re.findall(r"(?:rb|rxBytes)=(\d+)", x)) / 1e6
+def echt(v, apk):
+    """Echte Seiten mit Werbung: Aufwand in den ersten 15 s. Die Sperrlisten holt die Engine kurz nach dem ersten Start."""
+    subprocess.run(["adb", "uninstall", APP], capture_output=True); subprocess.run(["adb", "install", apk], check=True, capture_output=True)
+    lade("/leicht"); t = time.time()
+    while not listen() and time.time() < t + 90: time.sleep(3)
+    time.sleep(5); stopp()
+    for u in ECHT:
+        lade("/leicht"); time.sleep(4); a, n = rechenzeit(), netz()
+        sh("am", "start", "-a", "android.intent.action.VIEW", "-d", u, "-n", APP + "/.MainActivity"); time.sleep(15)
+        name = u.split("/")[2]; merke(f"{name}: Rechenzeit (s)", v, rechenzeit() - a); merke(f"{name}: geladen (MB)", v, netz() - n); merke(f"{name}: Speicher (MB)", v, speicher())
+        os.makedirs("bilder", exist_ok=True)
+        with open(f"bilder/{name}-{v}.png", "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+        stopp()
+
 threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8765), Server).serve_forever, daemon=True).start()
 subprocess.run(["adb", "root"], capture_output=True); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"], check=True)
 for _ in range(2):
     for v, apk in (("alt", sys.argv[1]), ("neu", sys.argv[2])): messe(v, apk)
+for v, apk in (("alt", sys.argv[1]), ("neu", sys.argv[2])): echt(v, apk)
 print(f"{'':44}{'alt':>9}{'neu':>9}")
 for name, w in WERTE.items():
     a, n = statistics.median(w["alt"]), statistics.median(w["neu"])
