@@ -1,5 +1,5 @@
 8765
-Startzeit: ['1457'] ms
+Startzeit: ['3053'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -28,7 +28,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:21 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:36 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -45,19 +45,18 @@ OK      Verlauf landet beim Haus
 OK      Verlauf ohne Anhängsel
 OK      Vom Haus gesperrte Seite bleibt zu
 OK      Eigener Verlauf ohne die anderen
-FEHLER  Haus-Verlauf zeigt Seite und Klasse
+OK      Haus-Verlauf zeigt Seite und Klasse
 OK      Gesperrtes fehlt im Haus-Verlauf
-   nicht gefunden: Im Verlauf suchen
 FEHLER  Suche im Haus-Verlauf
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_26', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_38']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_26', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_38']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_9', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_9', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_29']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['250511'] KB
+Speicher: ['222192'] KB
 
-2 Fehler: Haus-Verlauf zeigt Seite und Klasse, Suche im Haus-Verlauf
+1 Fehler: Suche im Haus-Verlauf
