@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 34
         // Version = Datum: Jahr.Monat.Tag (zweites Release am selben Tag: .1 dahinter)
-        versionName = "27.1.1.1"
+        versionName = "27.1.1.2"
         versionCode = versionName!!.split(".").map { it.toInt() }.let { p -> p[0] * 1_000_000 + p[1] * 10_000 + p[2] * 100 + p.getOrElse(3) { 0 } }
     }
 
@@ -65,7 +65,11 @@ android {
     }
 
     // Gecko-Bibliotheken komprimiert in die APK (sonst ~200 MB Download); Android entpackt sie beim Installieren
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += "okhttp3/internal/publicsuffix/**" } // nur für Cookies gebraucht, der Abgleich nutzt keine
+    }
+    androidResources { localeFilters += "de" } // Oberfläche ist deutsch; spart die ~80 Übersetzungen der Bibliotheken
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
