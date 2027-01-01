@@ -161,7 +161,7 @@ pruefe("Vom Haus gesperrte Seite bleibt zu", not LOG)
 tippe("⋯", True); time.sleep(1); tippe("Favoriten & Verlauf"); time.sleep(1); tippe("Verlauf", True); time.sleep(1); bild("13-verlauf-board")
 pruefe("Eigener Verlauf ohne die anderen", not sieht("Igelseite")); tippe("Ganzes Haus", True); time.sleep(1); bild("14-verlauf-haus")
 pruefe("Haus-Verlauf zeigt Seite und Klasse", sieht("Igelseite") and sieht("2a")); pruefe("Gesperrtes fehlt im Haus-Verlauf", not sieht("Spielehoelle"))
-tippe("Dieses Board", dy=-int(46 * dichte)); time.sleep(1); sh("input", "text", "igel"); time.sleep(2); bild("15-verlauf-suche"); pruefe("Suche im Haus-Verlauf", sieht("Igelseite") and not sieht("localhost:8765/zwei"))
+tippe("Dieses Board", dy=-int(46 * dichte)); time.sleep(1); sh("input", "text", "igel"); time.sleep(2); bild("15-verlauf-suche"); pruefe("Suche im Haus-Verlauf", sieht("Igelseite") and not sieht("localhost:8765/kekse"))
 zurueck(); zurueck(); tippe("⌂", True); time.sleep(1)
 
 subprocess.run(["adb", "root"]); time.sleep(3); subprocess.run(["adb", "wait-for-device"]); subprocess.run(["adb", "reverse", "tcp:8765", "tcp:8765"])
