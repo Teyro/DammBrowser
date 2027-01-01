@@ -1,4 +1,4 @@
-Startzeit: ['1091'] ms
+Startzeit: ['826'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -27,7 +27,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 980
--rw-rw---- 1 u0_a77 sdcard_rw 1000000 2027-01-01 01:33 100_ Blatt.bin
+-rw-rw---- 1 u0_a77 sdcard_rw 1000000 2027-01-01 01:46 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -38,12 +38,12 @@ OK      Nach Abmelden Startseite
 OK      Abmelden löscht Logins
 restarting adbd as root
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_35']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_35']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_15']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_15']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['233035'] KB
+Speicher: ['224088'] KB
 
 Alles in Ordnung
