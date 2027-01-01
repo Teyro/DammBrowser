@@ -1,5 +1,5 @@
 8765
-Startzeit: ['3702'] ms
+Startzeit: ['1843'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -15,8 +15,8 @@ OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
 OK      Neue Seite kennt die alte nicht mehr
    Seite: da /frage
-   nicht gefunden: OK
-FEHLER  Rückfrage (confirm)
+   Seite: antwort true
+OK      Rückfrage (confirm)
    Seite: da /liste
    nicht gefunden: Zwei
    Seite: wahl Zwei
@@ -30,7 +30,7 @@ OK      Vollbild aus
 OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 01:47 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 02:04 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -43,11 +43,11 @@ restarting adbd as root
 8765
    Seite: da /zwei
 ['de.oejendorferdamm.dammbrowser.webview']
-Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['74288'] KB
+Speicher: ['79235'] KB
 
-1 Fehler: Rückfrage (confirm)
+Alles in Ordnung
