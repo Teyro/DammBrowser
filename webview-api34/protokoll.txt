@@ -1,5 +1,5 @@
 8765
-Startzeit: ['1843'] ms
+Startzeit: ['3127'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -15,8 +15,8 @@ OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
 OK      Neue Seite kennt die alte nicht mehr
    Seite: da /frage
-   Seite: antwort true
-OK      Rückfrage (confirm)
+   Seite:OK      Rückfrage (confirm)
+ antwort true
    Seite: da /liste
    nicht gefunden: Zwei
    Seite: wahl Zwei
@@ -30,7 +30,7 @@ OK      Vollbild aus
 OK      Leiste wieder da
    abgebrochen: /langsam
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 02:04 100% Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 12:22 100% Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -39,15 +39,27 @@ OK      Nach Abmelden Startseite
    Seite: kekse [] []
    Seite: da /kekse
 OK      Abmelden löscht Logins
+OK      Startseite kommt vom Haus
+OK      Andere Stufe im selben Haus bleibt getrennt
+   Seite: da /zwei
+OK      Favorit landet beim Haus
+OK      Verlauf landet beim Haus
+OK      Verlauf ohne Anhängsel
+OK      Vom Haus gesperrte Seite bleibt zu
+OK      Eigener Verlauf ohne die anderen
+FEHLER  Haus-Verlauf zeigt Seite und Klasse
+OK      Gesperrtes fehlt im Haus-Verlauf
+   nicht gefunden: Im Verlauf suchen
+FEHLER  Suche im Haus-Verlauf
 restarting adbd as root
 8765
    Seite: da /zwei
 ['de.oejendorferdamm.dammbrowser.webview']
-Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['79235'] KB
+Speicher: ['85695'] KB
 
-Alles in Ordnung
+2 Fehler: Haus-Verlauf zeigt Seite und Klasse, Suche im Haus-Verlauf
