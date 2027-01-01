@@ -1,5 +1,5 @@
 8765
-Startzeit: ['3424'] ms
+Startzeit: ['4610'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -36,9 +36,9 @@ OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
    Seite: da /keks
 OK      Nach Abmelden Startseite
-   Seite: kekse [] []
+   Seite: kekse [login=kim] []
    Seite: da /kekse
-OK      Abmelden löscht Logins
+FEHLER  Abmelden löscht Logins
 restarting adbd as root
 8765
    Seite: da /zwei
@@ -48,6 +48,6 @@ OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['84119'] KB
+Speicher: ['80311'] KB
 
-Alles in Ordnung
+1 Fehler: Abmelden löscht Logins
