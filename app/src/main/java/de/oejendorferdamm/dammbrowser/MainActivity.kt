@@ -85,6 +85,9 @@ class MainActivity : ComponentActivity(), Steuerung {
 
     override fun onUserInteraction() { letzteBeruehrung = SystemClock.elapsedRealtime() }
 
+    override fun onStart() { super.onStart(); engine?.aktiv(true) }
+    override fun onStop() { engine?.aktiv(false); super.onStop() }
+
     override fun onDestroy() { engine?.zerstoeren(); super.onDestroy() }
 
     // ---------- Engine ----------

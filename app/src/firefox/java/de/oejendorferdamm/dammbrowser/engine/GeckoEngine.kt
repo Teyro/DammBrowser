@@ -21,7 +21,7 @@ import org.mozilla.geckoview.WebResponse
 /** GeckoView von Mozilla (Firefox-Engine) – bringt die Engine selbst mit, auch auf Android 8 aktuell */
 class GeckoEngine(a: Activity, private val e: Ereignisse) : Engine {
     private val laufzeit = runtime(a)
-    private val sitzung = GeckoSession(GeckoSessionSettings.Builder().allowJavascript(true).build())
+    private val sitzung = GeckoSession(GeckoSessionSettings.Builder().allowJavascript(true).useTrackingProtection(true).build())
     private val view = GeckoView(a)
     override val ansicht: View get() = view
     private val fragen = GeckoFragen(a, e)
@@ -71,6 +71,7 @@ class GeckoEngine(a: Activity, private val e: Ereignisse) : Engine {
     }
 
     override fun laden(url: String) = sitzung.loadUri(url)
+    override fun aktiv(an: Boolean) = sitzung.setActive(an)
     override fun zurueck() = sitzung.goBack()
     override fun vor() = sitzung.goForward()
     override fun neuLaden() = sitzung.reload()
@@ -99,6 +100,9 @@ class GeckoEngine(a: Activity, private val e: Ereignisse) : Engine {
         private fun runtime(c: Context): GeckoRuntime = rt ?: GeckoRuntime.create(c.applicationContext, GeckoRuntimeSettings.Builder()
             .consoleOutput(false)
             .aboutConfigEnabled(false)
+            .fissionEnabled(false)   // keine eigenen Prozesse für eingebettete Seiten
+            .contentBlocking(Tempo.werbungWeg())
+            .apply { Tempo.vorgaben(c)?.let(::configFilePath) }
             .build()).also { rt = it }
     }
 }

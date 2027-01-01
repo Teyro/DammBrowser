@@ -90,10 +90,7 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
     }
     Column(Modifier.fillMaxSize().background(Farben.Grund)) {
         if (!z.vollbild) Leiste(z, st)
-        if (!z.vollbild) Box(Modifier.fillMaxWidth().height(3.dp)) {
-            if (!z.aufStart && z.fortschritt in 0..99)
-                LinearProgressIndicator(progress = { z.fortschritt / 100f }, modifier = Modifier.fillMaxSize(), color = Farben.Rot, trackColor = Color.Transparent)
-        }
+        if (!z.vollbild) Fortschritt(z)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             // Die Engine bleibt immer eingehängt (Sitzung läuft weiter); die Startseite liegt darüber
             z.ansicht?.let { Eingebettet(it) }
@@ -115,6 +112,15 @@ fun Oberflaeche(z: Zustand, st: Steuerung) {
 @Composable
 private fun Eingebettet(v: android.view.View) = key(v) {
     AndroidView(factory = { (v.parent as? android.view.ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize().clipToBounds())   // ohne clip malt die WebView über die Leiste
+}
+
+/** Eigener Baustein, damit nicht bei jedem Prozent die ganze Oberfläche neu aufgebaut wird */
+@Composable
+private fun Fortschritt(z: Zustand) {
+    Box(Modifier.fillMaxWidth().height(3.dp)) {
+        if (!z.aufStart && z.fortschritt in 0..99)
+            LinearProgressIndicator(progress = { z.fortschritt / 100f }, modifier = Modifier.fillMaxSize(), color = Farben.Rot, trackColor = Color.Transparent)
+    }
 }
 
 // ---------------------------------------------------------------- Leiste

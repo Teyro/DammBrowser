@@ -5,3 +5,8 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# GeckoView liest die Vorgaben (Tempo.kt) per Reflection aus einer YAML-Datei
+-keep class org.mozilla.gecko.util.DebugConfig { *; }
+-keep class org.yaml.snakeyaml.** { *; }
+-dontwarn java.beans.**
