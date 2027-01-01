@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Misst DammBrowser FF: python3 scripts/tempo.py alt.apk neu.apk – abwechselnd im selben Emulator, Mittelwert (Median)."""
-import http.server, os, re, statistics, subprocess, sys, threading, time
+import http.server, os, re, statistics, subprocess, sys, threading, time, urllib.parse
 
 APP = "de.oejendorferdamm.dammbrowser"
 DA = {}
@@ -9,7 +9,11 @@ ENDE = "<script>addEventListener('load',()=>setTimeout(()=>fetch('/da?'+location
 SCHWER = KOPF + "<div id=a></div>" + "".join(f"<iframe src='http://{h}:8765/rahmen?{i}' width=300 height=120></iframe>" for i, h in enumerate(["localhost", "127.0.0.1"] * 3)) + """
 <script>let h='';for(let i=0;i<4000;i++)h+='<div style="display:inline-block;margin:4px;padding:8px;border-radius:9px;box-shadow:0 1px 4px #0005"><b>Karte '+i+'</b><p>Text</p></div>';
 a.innerHTML=h;let s=0;for(let i=0;i<2e7;i++)s=(s*31+i)%1000003;document.title=s</script>""" + ENDE
-SEITEN = {"/leicht": KOPF + "<h1>Leicht</h1>" + ENDE, "/schwer": SCHWER, "/rahmen": KOPF + "<script>let s=0;for(let i=0;i<3e6;i++)s+=i%7</script>Rahmen",
+# Echte Werbe- und Zählskripte, dazu zwei harmlose zum Vergleich
+WERBUNG = ["https://securepubads.g.doubleclick.net/tag/js/gpt.js", "https://www.google-analytics.com/analytics.js", "https://connect.facebook.net/en_US/fbevents.js", "https://static.criteo.net/js/ld/ld.js", "https://sb.scorecardresearch.com/beacon.js"]
+HARMLOS = ["https://code.jquery.com/jquery-3.7.1.min.js", "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"]
+SEITEN = {"/werbung": KOPF + "<script>" + f"for(const u of {WERBUNG + HARMLOS})" + "{const s=document.createElement('script');s.src=u;s.onload=()=>fetch('/da?ja '+u);s.onerror=()=>fetch('/da?nein '+u);document.body.append(s)}</script>",
+    "/leicht": KOPF + "<h1>Leicht</h1>" + ENDE, "/schwer": SCHWER, "/rahmen": KOPF + "<script>let s=0;for(let i=0;i<3e6;i++)s+=i%7</script>Rahmen",
     "/dauer": KOPF + "<canvas id=c width=900 height=600></canvas><script>const x=c.getContext('2d');function f(t){for(let i=0;i<400;i++){x.fillStyle='hsl('+(t/9+i)%360+',80%,60%)';x.fillRect(Math.random()*900,Math.random()*600,40,40)}requestAnimationFrame(f)}f(0);setInterval(()=>{let s=0;for(let i=0;i<1e6;i++)s+=i%7},50)</script>" + ENDE}
 
 class Server(http.server.BaseHTTPRequestHandler):
@@ -17,7 +21,7 @@ class Server(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         p, _, q = self.path.partition("?")
-        if p == "/da": DA[q] = time.time()
+        if p == "/da": DA[urllib.parse.unquote(q)] = time.time()
         b = SEITEN.get(p, "ok").encode()
         try:
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b)))
@@ -63,10 +67,10 @@ def messe(v, apk):
     lade("/dauer"); time.sleep(2); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(4)
     a = rechenzeit(); time.sleep(8); merke("Rechenzeit in 8 s, andere App davor (s)", v, rechenzeit() - a); stopp()
 
-ECHT = ["https://www.kicker.de/", "https://www.wetter.com/", "https://www.chefkoch.de/"]
+ECHT = ["https://www.kicker.de/", "https://www.chefkoch.de/"]
 def listen(): return sh("find", f"/data/data/{APP}", "-name", "ads-track-digest256*").strip()
 def netz():
-    uid = re.search(r"userId=(\d+)", sh("dumpsys", "package", APP))[1]
+    uid = re.search(r"uid:(\d+)", sh("pm", "list", "packages", "-U", APP))[1]
     sh("dumpsys", "netstats", "--poll"); t = sh("dumpsys", "netstats", "detail")
     return sum(int(y) for x in re.findall(rf"uid={uid} set=\w+ tag=0x0.*?(?=ident=|uid=|$)", t, re.S) for y in re.findall(r"(?:rb|rxBytes)=(\d+)", x)) / 1e6
 def echt(v, apk):
@@ -75,7 +79,10 @@ def echt(v, apk):
     lade("/leicht"); t = time.time()
     while not listen() and time.time() < t + 90: time.sleep(3)
     time.sleep(5); stopp()
-    for u in ECHT:
+    for k in [k for k in DA if " " in k]: del DA[k]
+    lade("/leicht"); sh("am", "start", "-a", "android.intent.action.VIEW", "-d", "http://localhost:8765/werbung", "-n", APP + "/.MainActivity"); time.sleep(10)
+    print(v, "geladen:", sorted(k[3:].split("/")[2] for k in DA if k.startswith("ja ")), "nicht geladen:", sorted(k[5:].split("/")[2] for k in DA if k.startswith("nein ")), flush=True); stopp()
+    for u in ECHT * 3:
         lade("/leicht"); time.sleep(4); a, n = rechenzeit(), netz()
         sh("am", "start", "-a", "android.intent.action.VIEW", "-d", u, "-n", APP + "/.MainActivity"); time.sleep(15)
         name = u.split("/")[2]; merke(f"{name}: Rechenzeit (s)", v, rechenzeit() - a); merke(f"{name}: geladen (MB)", v, netz() - n); merke(f"{name}: Speicher (MB)", v, speicher())
