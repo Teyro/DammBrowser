@@ -1,5 +1,5 @@
 8765
-Startzeit: ['2740'] ms
+Startzeit: ['1585'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -8,9 +8,9 @@ OK      Tastatur bleibt zu
 OK      Seite über http lädt
    Seite: da /zwei
 OK      Link folgt
-   Seite: da /eins
-OK      Zurück zur vorigen Seite
-OK      Zurück zur Startseite
+FEHLER  Zurück zur vorigen Seite
+   sichtbar: ['Fri, Jan 1', 'Friday, Jan 1, 10:34 PM', 'Google', 'Settings', 'Gmail', 'Chrome', 'YouTube', 'Photos', 'Messages', 'DammBrowser FF']
+FEHLER  Zurück zur Startseite
 OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
 OK      Neue Seite kennt die alte nicht mehr
@@ -28,7 +28,7 @@ OK      Leiste im Vollbild weg
 OK      Vollbild aus
 OK      Leiste wieder da
 total 984
--rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 13:13 100_ Blatt.bin
+-rw-rw---- 1 u0_a192 ext_data_rw 1000000 2027-01-01 22:35 100_ Blatt.bin
 
 OK      Download läuft trotz Startseite fertig
 OK      Download als fertig gezeigt
@@ -51,12 +51,12 @@ OK      Suche im Haus-Verlauf
 restarting adbd as root
 8765
    Seite: da /zwei
-['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_31', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_13']
-Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_31', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_13']
+['de.oejendorferdamm.dammbrowser', 'de.oejendorferdamm.dammbrowser:crashhelper_disable_art_image_', 'de.oejendorferdamm.dammbrowser:gpu_disable_art_image_', 'de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_20']
+Seiten-Prozesse: ['de.oejendorferdamm.dammbrowser:sandboxed_tab_disable_art_image_20']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['236650'] KB
+Speicher: ['261285'] KB
 
-Alles in Ordnung
+2 Fehler: Zurück zur vorigen Seite, Zurück zur Startseite
