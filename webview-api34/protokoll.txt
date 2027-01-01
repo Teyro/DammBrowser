@@ -1,5 +1,5 @@
 8765
-Startzeit: ['3296'] ms
+Startzeit: ['3702'] ms
 OK      Startseite
 OK      Leiste sichtbar
 OK      Hängt nicht am Google-Schriftdienst
@@ -15,8 +15,8 @@ OK      Seite läuft auf der Startseite nicht weiter
    Seite: da /zwei
 OK      Neue Seite kennt die alte nicht mehr
    Seite: da /frage
-   Seite: antwort true
-OK      Rückfrage (confirm)
+   nicht gefunden: OK
+FEHLER  Rückfrage (confirm)
    Seite: da /liste
    nicht gefunden: Zwei
    Seite: wahl Zwei
@@ -43,11 +43,11 @@ restarting adbd as root
 8765
    Seite: da /zwei
 ['de.oejendorferdamm.dammbrowser.webview']
-Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3']
+Seiten-Prozesse: ['com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1']
 OK      App überlebt Absturz der Seite
 OK      Nach Absturz Startseite
    Seite: da /zwei
 OK      Nach Absturz lädt es wieder
-Speicher: ['83735'] KB
+Speicher: ['74288'] KB
 
-Alles in Ordnung
+1 Fehler: Rückfrage (confirm)
